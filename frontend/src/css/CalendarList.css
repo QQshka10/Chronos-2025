@@ -1,0 +1,64 @@
+.calendar-list-container {
+  display: flex;
+  flex-direction: column;
+  gap: 10px; 
+}
+
+.calendar-list-item {
+  display: flex;
+  align-items: center;
+  gap: 8px; 
+  font-size: 16px;
+  cursor: pointer; 
+}
+
+.calendar-list-item:hover {
+  background-color: #f4f4f4;
+  border-radius: 4px;
+}
+
+.calendar-list-item input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+}
+
+.calendar-color-swatch {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  border: 1px solid #ccc;
+}
+
+.calendar-list-item .calendar-name {
+  flex-grow: 1; 
+}
+
+.calendar-list-actions {
+  display: none; 
+}
+
+.calendar-list-item:hover .calendar-list-actions {
+  display: block;
+}
+
+.calendar-list-actions button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 14px;
+  padding: 2px 4px;
+}
+
+.calendar-list-actions .btn-delete {
+  color: #f44336; 
+  font-weight: bold;
+}
+
+.calendar-list-actions .btn-delete:hover {
+  background-color: #fce8e6;
+}
+.calendar-list-actions button:hover {
+  background-color: #e0e0e0;
+  border-radius: 4px;
+}

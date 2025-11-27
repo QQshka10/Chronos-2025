@@ -1,0 +1,23 @@
+
+body {
+    background-color: var(--ef-bg);
+}
+.main-container {
+  display: flex; 
+  background-color: var(--ef-bg);
+}
+
+.main-container h2, p {
+  color: white;
+}
+.page-content {
+  flex-grow: 1;
+  height: calc(100vh - 61px); 
+  overflow-y: auto;
+}
+
+@media (max-width: 768px) {
+  .page-content {
+    width: 100%;
+  }
+}

@@ -1,0 +1,173 @@
+:root {
+  --ef-bg: #0f172a;       /* slate-900 */
+  --ef-input-bg: #020617; /* slate-950 */
+  --ef-border: rgba(255, 255, 255, 0.1);
+  --ef-text: #e2e8f0;     /* slate-200 */
+  --ef-label: #94a3b8;    /* slate-400 */
+  --ef-accent: #4f46e5;   /* indigo-600 */
+  --ef-accent-hover: #4338ca;
+  --ef-danger: #dc2626;   /* red-600 */
+  --ef-danger-hover: #b91c1c;
+}
+
+.event-form-container {
+  background-color: var(--ef-bg);
+  padding: 50px; /* Більше внутрішнього відступу */
+  border-radius: 1rem;
+  border: 1px solid var(--ef-border);
+  color: var(--ef-text);
+  
+  /* Розтягування та центрування */
+  width: 100%;
+  max-width: 2000px; /* Ширша форма, як на скріншоті */
+  margin: 2rem auto; /* Центрування по горизонталі */
+  
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+  box-sizing: border-box;
+}
+
+/* Заголовок "Add Event" (якщо ви додасте його всередину форми або перед нею) */
+.form-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-bottom: 1.5rem;
+  color: var(--ef-text);
+}
+
+/* Групи полів */
+.form-group {
+  margin-bottom: 1.5rem;
+}
+
+/* Лейбли */
+.form-label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--ef-label);
+  letter-spacing: 0.01em;
+}
+
+/* Інпути та селекти */
+.form-control {
+  width: 100%;
+  padding: 0.875rem 1rem; /* Трохи більші поля */
+  background-color: var(--ef-input-bg);
+  border: 1px solid var(--ef-border);
+  border-radius: 0.5rem;
+  color: var(--ef-text);
+  font-size: 0.95rem;
+  box-sizing: border-box;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-control:focus {
+  outline: none;
+  border-color: var(--ef-accent);
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+}
+
+/* Текстареа */
+.form-textarea {
+  min-height: 120px;
+  resize: vertical;
+  line-height: 1.6;
+}
+
+/* Рядок для нагадувань (flex) */
+.reminder-row {
+  display: flex;
+  gap: 15px;
+}
+
+.flex-1 {
+  flex: 1;
+}
+
+/* Вибір кольору */
+.color-picker-container {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background-color: var(--ef-input-bg);
+  padding: 0.75rem;
+  border: 1px solid var(--ef-border);
+  border-radius: 0.5rem;
+}
+
+.color-input {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: none;
+  cursor: pointer;
+  background: none;
+  border-radius: 50%;
+  overflow: hidden;
+}
+.color-input::-webkit-color-swatch-wrapper { padding: 0; }
+.color-input::-webkit-color-swatch { border: none; border-radius: 50%; border: 1px solid var(--ef-border); }
+
+.color-hint {
+  font-size: 0.9rem;
+  color: var(--ef-label);
+}
+
+/* Футер з кнопками */
+.form-actions {
+  margin-top: 2.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--ef-border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* Стилі кнопок */
+.btn {
+  padding: 0.75rem 1.5rem;
+  border-radius: 0.5rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  font-size: 0.95rem;
+  transition: all 0.2s;
+}
+
+.btn-primary {
+  background-color: var(--ef-accent);
+  color: white;
+  box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.3);
+}
+
+.btn-primary:hover {
+  background-color: var(--ef-accent-hover);
+  transform: translateY(-1px);
+}
+
+.btn-secondary {
+  background-color: transparent;
+  border: 1px solid var(--ef-border);
+  color: var(--ef-label);
+  margin-right: 12px;
+}
+
+.btn-secondary:hover {
+  color: var(--ef-text);
+  border-color: var(--ef-text);
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+.btn-danger {
+  background-color: rgba(220, 38, 38, 0.1);
+  color: #f87171;
+  border: 1px solid rgba(220, 38, 38, 0.2);
+}
+
+.btn-danger:hover {
+  background-color: var(--ef-danger);
+  color: white;
+  border-color: var(--ef-danger);
+}

@@ -1,0 +1,156 @@
+/* --- Змінні теми (Slate & Indigo) --- */
+:root {
+  --sb-bg: #0f172a;       /* slate-900 (фон сайдбару) */
+  --sb-border: rgba(255, 255, 255, 0.1); /* Тонка рамка */
+  --sb-text: #e2e8f0;     /* slate-200 (основний текст) */
+  --sb-muted: #94a3b8;    /* slate-400 (вторинний текст) */
+  --sb-accent: #4f46e5;   /* indigo-600 (акцент) */
+  --sb-accent-hover: #4338ca; 
+  --sb-hover-bg: #1e293b; /* slate-800 */
+}
+
+/* --- Контейнер сайдбару --- */
+.sidebar {
+  background-color: var(--sb-bg);
+  border-right: 1px solid var(--sb-border);
+  padding: 1.5rem;
+  height: 100%;
+  min-height: 100vh;
+  width: 280px; /* Базова ширина */
+  display: flex;
+  flex-direction: column;
+  color: var(--sb-text);
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+  transition: transform 0.3s ease-in-out;
+}
+
+/* Адаптивність для мобільного меню */
+@media (max-width: 768px) {
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 50;
+    transform: translateX(-100%);
+    width: 80%;
+    max-width: 300px;
+  }
+  
+  .sidebar.open {
+    transform: translateX(0);
+    box-shadow: 10px 0 25px rgba(0,0,0,0.5);
+  }
+}
+
+/* --- Кнопка "Add event" (Велика, акцентна) --- */
+.btn-add-event {
+  background-color: var(--sb-accent);
+  color: white;
+  border: none;
+  width: 100%;
+  padding: 0.875rem 1rem;
+  border-radius: 0.75rem;
+  font-weight: 600;
+  font-size: 1rem;
+  cursor: pointer;
+  box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.3);
+  transition: all 0.2s ease;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.btn-add-event:hover {
+  background-color: var(--sb-accent-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 10px 15px -3px rgba(79, 70, 229, 0.4);
+}
+
+.btn-add-event:active {
+  transform: translateY(0);
+}
+
+/* --- Роздільник --- */
+.sidebar-divider {
+  height: 1px;
+  background-color: var(--sb-border);
+  border: none;
+  margin: 1.5rem 0;
+}
+
+/* --- Кнопка "+ New calendar" (Контурна) --- */
+.btn-new-calendar {
+  width: 100%;
+  background: transparent;
+  border: 1px dashed var(--sb-muted);
+  color: var(--sb-muted);
+  padding: 0.6rem;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-top: 1rem;
+  display: block; /* Щоб займала всю ширину */
+}
+
+.btn-new-calendar:hover {
+  border-color: var(--sb-text);
+  color: var(--sb-text);
+  background-color: var(--sb-hover-bg);
+}
+
+/* --- Глобальні стилі для контенту CalendarList та CategoryFilter --- */
+/* Це допоможе стилізувати ваші існуючі компоненти, якщо вони використовують стандартні теги */
+
+.sidebar h3, .sidebar h4 {
+  font-size: 0.875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--sb-muted);
+  font-weight: 700;
+  margin-bottom: 1rem;
+  margin-top: 1rem;
+}
+
+.sidebar ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.sidebar li {
+  margin-bottom: 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* Стилізація чекбоксів (якщо вони є стандартними input type="checkbox") */
+.sidebar input[type="checkbox"] {
+  appearance: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  background-color: var(--sb-bg);
+  border: 1px solid var(--sb-muted);
+  border-radius: 0.25rem;
+  cursor: pointer;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.sidebar input[type="checkbox"]:checked {
+  background-color: var(--sb-accent);
+  border-color: var(--sb-accent);
+}
+
+.sidebar input[type="checkbox"]:checked::after {
+  content: '✓';
+  position: absolute;
+  color: white;
+  font-size: 0.8rem;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-weight: bold;
+}

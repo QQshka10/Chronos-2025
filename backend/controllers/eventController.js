@@ -121,7 +121,7 @@ exports.getEvent = async (req, res) => {
 
     res.json({
       success: true,
-      event
+      data: event
     });
 
   } catch (error) {
@@ -218,7 +218,7 @@ exports.createEvent = async (req, res) => {
     res.status(201).json({
       success: true,
       message: 'Event created successfully',
-      event
+      data: event
     });
 
   } catch (error) {

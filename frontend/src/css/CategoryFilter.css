@@ -1,0 +1,24 @@
+.category-filter-container {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.category-filter-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.category-filter-item:hover {
+  background-color: #f4f4f4;
+  border-radius: 4px;
+}
+
+.category-filter-item input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+}

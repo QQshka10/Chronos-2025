@@ -1,0 +1,139 @@
+/* --- Змінні теми (ті самі, що й для логіну, для консистентності) --- */
+:root {
+  --rp-bg: #0f172a;       /* slate-900 */
+  --rp-card-bg: #1e293b;  /* slate-800 */
+  --rp-input-bg: #020617; /* slate-950 */
+  --rp-border: rgba(255, 255, 255, 0.1);
+  --rp-text: #e2e8f0;     /* slate-200 */
+  --rp-text-muted: #94a3b8; /* slate-400 */
+  --rp-accent: #4f46e5;   /* indigo-600 */
+  --rp-accent-hover: #4338ca;
+  --rp-error-bg: rgba(220, 38, 38, 0.1);
+  --rp-error-text: #f87171;
+}
+
+/* Контейнер сторінки */
+.register-page-container {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--rp-bg);
+  padding: 1rem;
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+/* Картка реєстрації */
+.register-card {
+  background-color: var(--rp-card-bg);
+  padding: 2.5rem;
+  border-radius: 1rem;
+  border: 1px solid var(--rp-border);
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+  width: 100%;
+  max-width: 450px; /* Трохи ширше за логін, бо більше полів */
+  color: var(--rp-text);
+  box-sizing: border-box;
+}
+
+/* Заголовок */
+.register-title {
+  font-size: 1.8rem;
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 2rem;
+  margin-top: 0;
+  /* Градієнтний текст */
+  background: linear-gradient(to right, #818cf8, #22d3ee);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Повідомлення про помилку */
+.error-message {
+  background-color: var(--rp-error-bg);
+  color: var(--rp-error-text);
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  margin-bottom: 1.5rem;
+  font-size: 0.9rem;
+  text-align: center;
+  border: 1px solid rgba(220, 38, 38, 0.2);
+}
+
+/* Поля форми */
+.form-group {
+  margin-bottom: 1.25rem;
+}
+
+.form-label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 500;
+  font-size: 0.9rem;
+  color: var(--rp-text-muted);
+}
+
+.form-input {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  background-color: var(--rp-input-bg);
+  border: 1px solid var(--rp-border);
+  border-radius: 0.5rem;
+  color: var(--rp-text);
+  font-size: 1rem;
+  box-sizing: border-box;
+  transition: all 0.2s;
+}
+
+.form-input:focus {
+  outline: none;
+  border-color: var(--rp-accent);
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+}
+
+/* Кнопка */
+.btn-submit {
+  width: 100%;
+  padding: 0.85rem;
+  background-color: var(--rp-accent);
+  color: white;
+  border: none;
+  border-radius: 0.5rem;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s, transform 0.1s;
+  margin-top: 1rem;
+  box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.3);
+}
+
+.btn-submit:hover {
+  background-color: var(--rp-accent-hover);
+  transform: translateY(-1px);
+}
+
+.btn-submit:active {
+  transform: translateY(0);
+}
+
+/* Посилання на вхід */
+.login-link-container {
+  margin-top: 1.5rem;
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--rp-text-muted);
+}
+
+.login-link-container a {
+  color: var(--rp-accent);
+  text-decoration: none;
+  font-weight: 500;
+  margin-left: 0.3rem;
+  transition: color 0.2s;
+}
+
+.login-link-container a:hover {
+  color: #818cf8;
+  text-decoration: underline;
+}

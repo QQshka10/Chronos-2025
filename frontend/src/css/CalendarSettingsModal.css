@@ -1,0 +1,281 @@
+/* --- Змінні для модального вікна --- */
+:root {
+  --modal-overlay: rgba(15, 23, 42, 0.75); /* Затемнення фону slate-900 */
+  --modal-bg: #0f172a;       /* slate-900 */
+  --modal-border: rgba(255, 255, 255, 0.1);
+  --modal-text: #e2e8f0;     /* slate-200 */
+  --modal-text-muted: #94a3b8; /* slate-400 */
+  --modal-input-bg: #020617; /* slate-950 */
+  --modal-accent: #4f46e5;   /* indigo-600 */
+  --modal-accent-hover: #4338ca;
+}
+
+/* Фон (Overlay) */
+.modal-overlay {
+  background-color: var(--modal-overlay);
+  backdrop-filter: blur(4px);
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  animation: fadeIn 0.2s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Контент модалки */
+.modal-content {
+  background-color: var(--modal-bg);
+  border: 1px solid var(--modal-border);
+  border-radius: 1rem;
+  padding: 1.5rem;
+  width: 90%;
+  max-width: 480px;
+  color: var(--modal-text);
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+  animation: slideUp 0.3s ease-out;
+}
+
+@keyframes slideUp {
+  from { transform: translateY(20px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+/* Заголовок */
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--modal-border);
+}
+
+.modal-header h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--modal-text);
+  letter-spacing: -0.01em;
+}
+
+.close-button {
+  background: transparent;
+  border: none;
+  color: var(--modal-text-muted);
+  font-size: 1.5rem;
+  cursor: pointer;
+  line-height: 1;
+  padding: 0.25rem;
+  border-radius: 0.375rem;
+  transition: all 0.2s;
+}
+
+.close-button:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: white;
+}
+
+/* Форми */
+.modal-form-group {
+  margin-bottom: 1.25rem;
+}
+
+.modal-form-group label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--modal-text-muted);
+}
+
+.modal-form-group input[type="text"],
+.modal-form-group input[type="email"],
+.modal-form-group textarea {
+  width: 100%;
+  padding: 0.75rem;
+  background-color: var(--modal-input-bg);
+  border: 1px solid var(--modal-border);
+  border-radius: 0.5rem;
+  color: var(--modal-text);
+  font-size: 0.95rem;
+  box-sizing: border-box;
+  transition: border-color 0.2s;
+}
+
+.modal-form-group input:focus,
+.modal-form-group textarea:focus {
+  outline: none;
+  border-color: var(--modal-accent);
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+}
+
+.modal-form-group textarea {
+  min-height: 80px;
+  resize: vertical;
+}
+
+/* Вибір кольору */
+.color-picker {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  background-color: var(--modal-input-bg);
+  padding: 0.5rem;
+  border: 1px solid var(--modal-border);
+  border-radius: 0.5rem;
+}
+
+.color-picker input[type="color"] {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.color-picker input[type="text"] {
+  flex: 1;
+  border: none !important;
+  background: transparent !important;
+  padding: 0 !important;
+}
+.color-picker input[type="text"]:focus {
+  box-shadow: none !important;
+}
+
+/* Секція "Поділитися" */
+.modal-sharing-section {
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--modal-border);
+}
+
+.modal-sharing-section h3 {
+  font-size: 0.95rem;
+  margin-bottom: 1rem;
+  color: var(--modal-text);
+  font-weight: 600;
+}
+
+.share-input-group {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.share-input-group input {
+  flex: 1;
+  padding: 0.6rem 0.75rem;
+  background-color: var(--modal-input-bg);
+  border: 1px solid var(--modal-border);
+  border-radius: 0.5rem;
+  color: var(--modal-text);
+}
+
+.share-input-group button {
+  padding: 0 1rem;
+  background-color: var(--modal-input-bg);
+  border: 1px solid var(--modal-border);
+  color: var(--modal-text);
+  border-radius: 0.5rem;
+  cursor: pointer;
+  font-weight: 500;
+  font-size: 0.9rem;
+  transition: all 0.2s;
+}
+
+.share-input-group button:hover {
+  background-color: rgba(255, 255, 255, 0.05);
+  border-color: var(--modal-text-muted);
+}
+
+/* Група чекбоксу */
+.checkbox-group {
+  margin-top: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.checkbox-group input[type="checkbox"] {
+  width: 1.15rem;
+  height: 1.15rem;
+  background-color: var(--modal-input-bg);
+  border: 1px solid var(--modal-border);
+  border-radius: 4px;
+  appearance: none;
+  cursor: pointer;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.checkbox-group input[type="checkbox"]:checked {
+  background-color: var(--modal-accent);
+  border-color: var(--modal-accent);
+}
+
+.checkbox-group input[type="checkbox"]:checked::after {
+  content: '✓';
+  position: absolute;
+  color: white;
+  font-size: 0.75rem;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.checkbox-group label {
+  font-size: 0.875rem;
+  color: var(--modal-text-muted);
+  cursor: pointer;
+  user-select: none;
+}
+
+/* Кнопки дій (Footer) */
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+
+.btn-cancel {
+  background: transparent;
+  border: 1px solid var(--modal-border);
+  color: var(--modal-text-muted);
+  padding: 0.6rem 1.25rem;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+
+.btn-cancel:hover {
+  color: var(--modal-text);
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+.btn-save {
+  background-color: var(--modal-accent);
+  color: white;
+  border: none;
+  padding: 0.6rem 1.5rem;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.2s;
+  box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.3);
+}
+
+.btn-save:hover {
+  background-color: var(--modal-accent-hover);
+  transform: translateY(-1px);
+}

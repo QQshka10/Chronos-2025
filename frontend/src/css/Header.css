@@ -1,0 +1,137 @@
+:root {
+  --header-bg: rgba(15, 23, 42, 0.9); /* slate-900 з прозорістю */
+  --header-border: rgba(255, 255, 255, 0.05); /* Дуже тонка лінія */
+  --text-main: #e2e8f0;
+  --text-muted: #94a3b8;
+  --accent: #4f46e5;
+  --accent-hover: #4338ca;
+}
+
+/* --- Основний контейнер хедера --- */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 1.5rem;
+  background-color: var(--header-bg);
+  backdrop-filter: blur(8px); /* Ефект розмиття фону */
+  border-bottom: 1px solid var(--header-border);
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: 70px; /* Фіксована висота */
+}
+
+/* --- Ліва частина (Бургер + Лого) --- */
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+/* Кнопка мобільного меню */
+.mobile-menu-toggle {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 1.5rem;
+  cursor: pointer;
+  padding: 0.5rem;
+  border-radius: 0.5rem;
+  transition: background-color 0.2s, color 0.2s;
+  display: none; /* Приховано на десктопі за замовчуванням */
+}
+
+.mobile-menu-toggle:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: var(--text-main);
+}
+
+/* Логотип */
+.logo {
+  font-size: 1.5rem;
+  font-weight: 800;
+  text-decoration: none;
+  /* Градієнтний текст як в календарі */
+  background: linear-gradient(to right, #818cf8, #22d3ee); 
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  letter-spacing: -0.02em;
+}
+
+/* --- Права частина (Авторизація) --- */
+.auth-buttons {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.user-name {
+  color: var(--text-main);
+  font-size: 0.9rem;
+  font-weight: 500;
+  margin-right: 0.5rem;
+}
+
+/* Загальні стилі для кнопок */
+.auth-btn {
+  text-decoration: none;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  transition: all 0.2s ease;
+  cursor: pointer;
+  border: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Кнопка "Увійти" (Ghost style) */
+.btn-login {
+  background-color: transparent;
+  color: var(--text-muted);
+}
+
+.btn-login:hover {
+  color: var(--text-main);
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+/* Кнопка "Реєстрація" (Primary style) */
+.btn-register {
+  background-color: var(--accent);
+  color: white;
+  box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.2);
+}
+
+.btn-register:hover {
+  background-color: var(--accent-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 10px -2px rgba(79, 70, 229, 0.3);
+}
+
+/* Кнопка "Вийти" (Outline style) */
+.btn-logout {
+  background-color: transparent;
+  border: 1px solid rgba(239, 68, 68, 0.3); /* Червоний відтінок */
+  color: #fca5a5; /* Світло-червоний */
+}
+
+.btn-logout:hover {
+  background-color: rgba(239, 68, 68, 0.1);
+  border-color: #ef4444;
+  color: #fff;
+}
+
+/* Адаптивність */
+@media (max-width: 768px) {
+  .mobile-menu-toggle {
+    display: block; /* Показати бургер на мобільних */
+  }
+  
+  .user-name {
+    display: none; /* Ховаємо ім'я на дуже малих екранах */
+  }
+}

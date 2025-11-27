@@ -1,36 +1,40 @@
 // В начале файла controllers/calendarController.js
 const { Calendar, Event, User } = require('../models'); // ← ДОБАВЬ User
+const { ObjectId } = require('mongoose').Types;
 
 // Получить все календари пользователя (включая shared)
+// calendarController.js
+
 exports.getUserCalendars = async (req, res) => {
-  try {
-    const userId = req.user._id;
+  try {
+    // 1. Явно перетворюємо ID користувача на рядок для пошуку
+    const userIdString = req.user._id.toString(); 
 
-    // Находим календари где пользователь владелец или участник
-    const calendars = await Calendar.find({
-      $or: [
-        { owner: userId },
-        { 'participants.user': userId }
-      ]
-    })
-    .populate('owner', 'name email')
-    .populate('participants.user', 'name email')
-    .sort({ isDefault: -1, createdAt: -1 });
+    // Находим календари где пользователь владелец или участник
+    const calendars = await Calendar.find({
+      $or: [
+        { owner: userIdString }, // 👈 ВИКОРИСТОВУЄМО РЯДОК ДЛЯ OWNER
+        { 'participants.user': userIdString } // 👈 ВИКОРИСТОВУЄМО РЯДОК ДЛЯ PARTICIPANTS
+      ]
+    })
+    .populate('owner', 'name email')
+    .populate('participants.user', 'name email')
+    .sort({ isDefault: -1, createdAt: -1 });
 
-    res.json({
-      success: true,
-      count: calendars.length,
-      calendars
-    });
+    res.json({
+      success: true,
+      count: calendars.length,
+      data: calendars // ✅ ПЕРЕКОНАЙТЕСЯ, ЩО ВИКОРИСТОВУЄТЕ КЛЮЧ 'data'
+    });
 
-  } catch (error) {
-    console.error('Get calendars error:', error);
-    res.status(500).json({
-      success: false,
-      message: 'Error fetching calendars',
-      error: error.message
-    });
-  }
+  } catch (error) {
+    console.error('Get calendars error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Error fetching calendars',
+      error: error.message
+    });
+  }
 };
 
 // Создать новый календарь
@@ -48,22 +52,25 @@ exports.createCalendar = async (req, res) => {
     }
 
     // Создаем календарь
-    const calendar = await Calendar.create({
-      name,
-      description,
-      color: color || '#3788d8',
-      owner: userId,
-      participants: [] // Пока без участников
-    });
+    let calendar = new Calendar({
+      name,
+      description,
+      color: color || '#3788d8',
+      owner: userId,
+      participants: []
+    });
+
+    calendar = await calendar.save();
 
     // Заполняем данные владельца
     await calendar.populate('owner', 'name email');
+    await calendar.populate('participants.user', 'name email'); 
 
-    res.status(201).json({
-      success: true,
-      message: 'Calendar created successfully',
-      calendar
-    });
+    res.status(201).json({
+      success: true,
+      message: 'Calendar created successfully',
+      data: calendar
+    });
 
   } catch (error) {
     console.error('Create calendar error:', error);
