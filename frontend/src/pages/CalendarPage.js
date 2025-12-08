@@ -49,8 +49,11 @@ const CalendarPage = () => {
     onDeleteEvent,
     onUpdateEvent, 
     currentUserId,
+    currentUserEmail,
     onCreateCalendar
   } = useOutletContext();
+
+  const userEmail = currentUserEmail || JSON.parse(localStorage.getItem('user'))?.user?.email || '';
 
   const hasUserCalendars = calendars && calendars.some(cal => 
     !cal.isDefault && cal.id !== 'cal-holidays'
@@ -59,28 +62,32 @@ const CalendarPage = () => {
   const filteredEvents = useMemo(() => {
     if (!allEvents) return [];
     
-    const filteredByCalendar = allEvents.filter(event => 
-      selectedCalendars?.[event.calendarId] === true
-    );
+    let eventsToFilter = allEvents;
 
-    let filteredBySearch = filteredByCalendar;
     if (searchQuery) {
       const lowerCaseQuery = searchQuery.toLowerCase();
-      filteredBySearch = filteredByCalendar.filter(event => {
+      eventsToFilter = eventsToFilter.filter(event => {
         const titleMatch = event.title.toLowerCase().includes(lowerCaseQuery);
         const descMatch = event.description ? event.description.toLowerCase().includes(lowerCaseQuery) : false;
         return titleMatch || descMatch;
       });
     }
+    return eventsToFilter.filter(event => {
+      
+      const isCategoryMatch = !event.category || event.category === 'holiday' || selectedCategories?.[event.category] === true;
+      
+      if (!isCategoryMatch) return false; 
 
-    return filteredBySearch.filter(event => {
-      if (!event.category || event.category === 'holiday') { 
-        return true;
-      }
-      return selectedCategories?.[event.category] === true;
+      const isCalendarSelected = selectedCalendars?.[event.calendarId] === true;
+
+      const isInvited = event.invitedEmails && (
+          event.invitedEmails.includes(userEmail) || 
+          event.invitedEmails.includes(currentUserId)
+      );
+      return isCalendarSelected || isInvited;
     });
 
-  }, [allEvents, selectedCalendars, searchQuery, selectedCategories]);
+  }, [allEvents, selectedCalendars, searchQuery, selectedCategories, userEmail, currentUserId]);
 
   const isHolidaysSelected = selectedCalendars['cal-holidays'];
 

@@ -38,7 +38,10 @@ const EventForm = ({ initialData, onSubmit, onCancel, availableCalendars = [], o
       setDescription(initialData.description || '');
       setLocation(initialData.location || '');
       setEventColor(initialData.color || '#3788d8');
-      
+
+      if (initialData.invitedEmails && initialData.invitedEmails.length > 0) {
+        setInviteEmail(initialData.invitedEmails.join(', '));
+      }      
       if (initialData.recurring && initialData.recurring.days) {
         setRecurringDays(initialData.recurring.days);
         if (initialData.recurring.endDate) {
@@ -84,6 +87,12 @@ const EventForm = ({ initialData, onSubmit, onCancel, availableCalendars = [], o
 
     const startDateObj = new Date(start);
     let endDateObj = new Date(end);
+
+    const emailList = inviteEmail
+      ? inviteEmail.split(',')
+          .map(email => email.trim())
+          .filter(email => email.length > 0)
+      : [];
 
     if (category === 'task') {
         endDateObj = new Date(startDateObj.getTime() + 30 * 60000); 
@@ -284,12 +293,13 @@ const EventForm = ({ initialData, onSubmit, onCancel, availableCalendars = [], o
         <label className="form-label" htmlFor="invite">{t('inviteEmail')}</label>
         <input 
             className="form-control"
-            type="email" 
+            type="text"
             id="invite"
-            placeholder={t('emailPlaceholder')}
+            placeholder="user1@example.com, user2@example.com"
             value={inviteEmail}
             onChange={(e) => setInviteEmail(e.target.value)}
         />
+        <small style={{color: '#888', fontSize: '12px'}}></small>
       </div>
       
       <div className="form-actions">

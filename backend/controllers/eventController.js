@@ -73,6 +73,7 @@ const generateRecurringEvents = async (mainEvent, recurringData) => {
 exports.getEvents = async (req, res) => {
   try {
     const userId = req.user._id;
+    const userEmail = req.user.email;
     const { 
       calendar, 
       type, 
@@ -83,16 +84,30 @@ exports.getEvents = async (req, res) => {
       limit = 50
     } = req.query;
 
+    const userIdString = userId.toString();
+
     const userCalendars = await Calendar.find({
       $or: [
         { owner: userId },
-        { 'participants.user': userId }
+        { owner: userIdString },
+        { 'participants.user': userId },
+        { 'participants.user': userIdString }
       ]
     }).select('_id');
 
     const calendarIds = userCalendars.map(c => c._id);
 
-    let filter = { calendar: { $in: calendarIds } };
+    let filter = {
+      $or: [
+        { calendar: { $in: calendarIds } },
+        { invitedEmails: userEmail } 
+      ]
+    };
+
+    filter.$or = [
+        { calendar: { $in: calendarIds } },
+        { invitedEmails: userEmail } 
+    ];
 
     if (calendar) {
       const hasAccess = calendarIds.some(id => id.toString() === calendar);

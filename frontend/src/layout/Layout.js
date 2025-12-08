@@ -300,6 +300,7 @@ const Layout = () => {
         calendar: eventData.calendar, 
         type: eventData.type, 
         color: eventData.color,
+        invitedEmails: eventData.invitedEmails || [],
         ...(eventData.location && { location: eventData.location }),
         ...(eventData.isDone !== undefined && { isCompleted: eventData.isDone }),
         ...(eventData.inviteEmail && { invitedEmails: [eventData.inviteEmail] })
