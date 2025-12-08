@@ -1,57 +1,51 @@
-/* --- Змінні теми (Slate & Indigo) --- */
 :root {
-  --yv-bg: #0f172a;       /* slate-900 (фон контейнера) */
-  --yv-card-bg: #1e293b;  /* slate-800 (фон місяця) */
+  --yv-bg: #0f172a;
+  --yv-card-bg: #1e293b;
   --yv-border: rgba(255, 255, 255, 0.1);
-  --yv-text: #e2e8f0;     /* slate-200 */
-  --yv-text-muted: #94a3b8; /* slate-400 */
-  --yv-accent: #4f46e5;   /* indigo-600 */
+  --yv-text: #e2e8f0;
+  --yv-text-muted: #94a3b8;
+  --yv-accent: #4f46e5;
   --yv-accent-light: #818cf8;
   --yv-hover-bg: rgba(255, 255, 255, 0.05);
 }
 
-/* Контейнер сітки року */
 .year-view {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 1.5rem;
-  padding: 1.5rem;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1.25rem;
+  padding: 1.25rem;
   background-color: var(--yv-bg);
-  
-  /* --- ВИПРАВЛЕННЯ ДЛЯ ПРОКРУТКИ --- */
-  height: 100%;       /* Обмежуємо висоту батьківським контейнером */
-  overflow-y: auto;   /* Додаємо вертикальну прокрутку */
-  
+  height: 100%;
+  overflow-y: auto;
   box-sizing: border-box;
 }
 
-/* Стилізація скролбару (опціонально, для краси) */
 .year-view::-webkit-scrollbar {
-  width: 8px;
+  width: 6px;
 }
 .year-view::-webkit-scrollbar-track {
   background: transparent; 
 }
 .year-view::-webkit-scrollbar-thumb {
   background-color: rgba(255, 255, 255, 0.2); 
-  border-radius: 4px;
+  border-radius: 3px;
 }
 .year-view::-webkit-scrollbar-thumb:hover {
   background-color: rgba(255, 255, 255, 0.3); 
 }
 
-/* Картка місяця */
 .year-month {
   background-color: var(--yv-card-bg);
   border: 1px solid var(--yv-border);
-  border-radius: 1rem;
-  padding: 1.5rem; 
+  border-radius: 0.75rem;
+  padding: 1.25rem; 
   transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
   cursor: pointer;
   display: flex;
   flex-direction: column;
-  min-height: 320px; 
+  min-height: 280px; 
   box-sizing: border-box;
+  overflow: hidden;
 }
 
 .year-month:hover {
@@ -60,84 +54,336 @@
   border-color: var(--yv-accent);
 }
 
-/* Заголовок місяця */
 .year-month-title {
-  font-size: 1.25rem; 
+  font-size: 1.1rem; 
   font-weight: 700;
   color: var(--yv-text);
-  margin-bottom: 1.25rem;
+  margin-bottom: 1rem;
   text-align: center;
   text-transform: capitalize;
   letter-spacing: 0.02em;
+  line-height: 1.2;
 }
 
 .year-month:hover .year-month-title {
   color: var(--yv-accent-light);
 }
 
-/* Сітка днів всередині місяця (7 колонок) */
 .mini-calendar-grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  grid-template-rows: repeat(6, 1fr); /* Фіксуємо 6 рядків */
-  gap: 0.5rem; 
+  grid-template-rows: repeat(6, minmax(0, 1fr));
+  gap: 0.2rem;
   flex: 1; 
   align-content: start;
+  min-height: 0;
 }
 
-/* Заголовки днів тижня */
 .mini-day-header {
-  font-size: 0.7rem;
+  font-size: 0.65rem;
   color: var(--yv-text-muted);
   text-align: center;
-  padding-bottom: 4px;
+  padding-bottom: 0.25rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-/* Клітинка дня */
 .mini-day {
-  aspect-ratio: 1; 
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.9rem;
+  font-size: 0.8rem;
   color: var(--yv-text-muted);
-  border-radius: 0.375rem; 
-  transition: background-color 0.2s;
+  border-radius: 0.25rem;
+  transition: all 0.2s;
+  aspect-ratio: 1;
+  min-height: 0;
+  position: relative;
 }
 
-/* Ефекти для днів */
-.mini-day:not(:empty):hover {
+.mini-day.empty {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.mini-day:not(.empty):hover {
   background-color: var(--yv-hover-bg);
   color: var(--yv-text);
 }
 
-/* Сьогоднішній день */
 .mini-day.today {
   background-color: var(--yv-accent);
   color: white;
   font-weight: bold;
-  box-shadow: 0 0 0 2px var(--yv-bg), 0 0 0 4px var(--yv-accent); 
+  box-shadow: 0 0 0 1px var(--yv-bg), 0 0 0 2px var(--yv-accent);
   z-index: 1;
 }
 
-/* День з подією */
 .mini-day.has-event {
-  position: relative;
   font-weight: 600;
   color: var(--yv-text);
 }
 
-/* Індикатор події */
 .mini-day.has-event::after {
   content: '';
   position: absolute;
-  bottom: 4px;
-  width: 4px;
-  height: 4px;
+  bottom: 3px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 3px;
+  height: 3px;
   background-color: var(--yv-accent-light);
   border-radius: 50%;
 }
 
 .mini-day.today.has-event::after {
   background-color: white; 
+}
+
+[data-theme="light"] {
+  --yv-bg: #f8fafc;
+  --yv-card-bg: #ffffff;
+  --yv-border: rgba(0, 0, 0, 0.1);
+  --yv-text: #1e293b;
+  --yv-text-muted: #64748b;
+  --yv-accent: #4f46e5;
+  --yv-accent-light: #6366f1;
+  --yv-hover-bg: rgba(0, 0, 0, 0.05);
+}
+
+@media (min-width: 1400px) {
+  .year-view {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+@media (max-width: 1200px) {
+  .year-view {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    padding: 1rem;
+  }
+  
+  .year-month {
+    min-height: 260px;
+    padding: 1rem;
+  }
+  
+  .year-month-title {
+    font-size: 1.05rem;
+    margin-bottom: 0.875rem;
+  }
+  
+  .mini-calendar-grid {
+    gap: 0.175rem;
+  }
+  
+  .mini-day {
+    font-size: 0.75rem;
+  }
+  
+  .mini-day-header {
+    font-size: 0.6rem;
+  }
+}
+
+@media (max-width: 992px) {
+  .year-view {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.875rem;
+    padding: 0.875rem;
+  }
+  
+  .year-month {
+    min-height: 240px;
+    padding: 0.875rem;
+  }
+  
+  .year-month-title {
+    font-size: 1rem;
+    margin-bottom: 0.75rem;
+  }
+  
+  .mini-calendar-grid {
+    gap: 0.15rem;
+  }
+  
+  .mini-day {
+    font-size: 0.7rem;
+  }
+  
+  .mini-day-header {
+    font-size: 0.55rem;
+  }
+  
+  .mini-day.has-event::after {
+    width: 2.5px;
+    height: 2.5px;
+    bottom: 2px;
+  }
+}
+
+@media (max-width: 768px) {
+  .year-view {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+    padding: 0.75rem;
+  }
+  
+  .year-month {
+    min-height: 220px;
+    padding: 0.75rem;
+    border-radius: 0.5rem;
+  }
+  
+  .year-month-title {
+    font-size: 0.95rem;
+    margin-bottom: 0.625rem;
+  }
+  
+  .mini-calendar-grid {
+    gap: 0.125rem;
+  }
+  
+  .mini-day {
+    font-size: 0.65rem;
+    border-radius: 0.2rem;
+  }
+  
+  .mini-day-header {
+    font-size: 0.5rem;
+    padding-bottom: 0.125rem;
+  }
+  
+  .mini-day.has-event::after {
+    width: 2px;
+    height: 2px;
+    bottom: 1.5px;
+  }
+}
+
+@media (max-width: 480px) {
+  .year-view {
+    padding: 0.5rem;
+    gap: 0.625rem;
+  }
+  
+  .year-month {
+    min-height: 200px;
+    padding: 0.625rem;
+    border-radius: 0.375rem;
+  }
+  
+  .year-month-title {
+    font-size: 0.9rem;
+    margin-bottom: 0.5rem;
+  }
+  
+  .mini-calendar-grid {
+    gap: 0.1rem;
+  }
+  
+  .mini-day {
+    font-size: 0.6rem;
+  }
+  
+  .mini-day-header {
+    font-size: 0.45rem;
+  }
+  
+  .mini-day.today {
+    box-shadow: 0 0 0 0.5px var(--yv-bg), 0 0 0 1px var(--yv-accent);
+  }
+  
+  .mini-day.has-event::after {
+    width: 1.5px;
+    height: 1.5px;
+    bottom: 1px;
+  }
+}
+
+@media (max-width: 360px) {
+  .year-view {
+    padding: 0.375rem;
+    gap: 0.5rem;
+  }
+  
+  .year-month {
+    min-height: 180px;
+    padding: 0.5rem;
+  }
+  
+  .year-month-title {
+    font-size: 0.85rem;
+    margin-bottom: 0.375rem;
+  }
+  
+  .mini-calendar-grid {
+    gap: 0.075rem;
+  }
+  
+  .mini-day {
+    font-size: 0.55rem;
+  }
+  
+  .mini-day-header {
+    font-size: 0.4rem;
+  }
+  
+  .mini-day.has-event::after {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) and (orientation: landscape) {
+  .year-view {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  .year-month {
+    min-height: 180px;
+  }
+  
+  .mini-calendar-grid {
+    gap: 0.1rem;
+  }
+  
+  .mini-day {
+    font-size: 0.6rem;
+  }
+}
+
+@media (max-height: 600px) {
+  .year-month {
+    min-height: 180px;
+  }
+  
+  .mini-calendar-grid {
+    gap: 0.1rem;
+  }
+  
+  .mini-day {
+    font-size: 0.65rem;
+  }
+}
+
+.mini-day {
+  word-break: break-word;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 0.125rem;
+}
+
+.mini-calendar-grid > * {
+  min-width: 0;
+}
+
+@supports (-moz-appearance:none) {
+  .mini-calendar-grid {
+    min-height: 150px;
+  }
 }

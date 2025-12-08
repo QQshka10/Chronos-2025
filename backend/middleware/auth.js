@@ -1,12 +1,10 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 
-// Middleware для проверки JWT токена
 const authMiddleware = async (req, res, next) => {
   try {
     let token;
 
-    // Проверяем заголовок Authorization
     if (req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
       token = req.headers.authorization.split(' ')[1];
     }
@@ -18,10 +16,8 @@ const authMiddleware = async (req, res, next) => {
       });
     }
 
-    // Верифицируем токен
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
     
-    // Находим пользователя по ID из токена
     const user = await User.findById(decoded.userId).select('-password');
     
     if (!user) {
@@ -31,7 +27,6 @@ const authMiddleware = async (req, res, next) => {
       });
     }
 
-    // Добавляем пользователя в запрос
     req.user = user;
     next();
 

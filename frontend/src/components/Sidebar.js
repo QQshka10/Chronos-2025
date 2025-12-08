@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import React from 'react'; 
 import CalendarList from './CalendarList';
 import CategoryFilter from './CategoryFilter';
+import { useTheme } from '../context/ThemeContext'; 
 import '../css/Sidebar.css';
 
 const Sidebar = ({ 
@@ -13,20 +14,22 @@ const Sidebar = ({
   selectedCategories,
   onCategoryToggle,
   isMobileMenuOpen,
-  onDeleteClick
+  onDeleteClick,
+  userCategories = [],
+  onAddCategory,
+  onDeleteCategory
 }) => {
-return (
+  const { t } = useTheme();
+  
+  return (
     <aside className={`sidebar ${isMobileMenuOpen ? 'open' : ''}`}> 
-      {/* Injecting styles for this preview environment */}
 
       <Link to="/create-event" style={{ textDecoration: 'none' }}>
-        {/* Добавлен класс btn-add-event */}
         <button className="btn-add-event">
-          Add event
+          {t('addEvent')}
         </button>
       </Link>
       
-      {/* Добавлен класс sidebar-divider */}
       <hr className="sidebar-divider" />
       
       <CalendarList 
@@ -37,18 +40,21 @@ return (
         onDeleteClick={onDeleteClick}
       />
       
-      {/* Добавлен класс btn-new-calendar */}
       <button 
         onClick={onCreateNew} 
         className="btn-new-calendar"
       >
-        + New calendar
+        {t('newCalendar')} 
       </button>
       
       <CategoryFilter
         selectedCategories={selectedCategories}
         onCategoryToggle={onCategoryToggle}
+        userCategories={userCategories}
+        onAddCategory={onAddCategory}
+        onDeleteCategory={onDeleteCategory}
       />
+
     </aside>
   );
 };

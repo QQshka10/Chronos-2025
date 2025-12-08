@@ -1,5 +1,3 @@
-// Event.js
-
 const mongoose = require('mongoose');
 
 const eventSchema = new mongoose.Schema({
@@ -16,13 +14,7 @@ const eventSchema = new mongoose.Schema({
   },
   start: { 
     type: Date, 
-    required: [true, 'Start date is required'],
-    validate: {
-      validator: function(value) {
-        return value > new Date();
-      },
-      message: 'Start date must be in the future'
-    }
+    required: [true, 'Start date is required']
   },
   end: { 
     type: Date, 
@@ -58,7 +50,6 @@ const eventSchema = new mongoose.Schema({
       message: 'Invalid email format'
     }
   }],
-  // Дополнительные поля для разных типов
   reminderTime: {
     type: Date,
     validate: {
@@ -84,62 +75,92 @@ const eventSchema = new mongoose.Schema({
     type: String,
     enum: ['none', 'daily', 'weekly', 'monthly', 'yearly'],
     default: 'none'
+  },
+  recurring: {
+    days: [{
+      type: Number,
+      enum: [0, 1, 2, 3, 4, 5, 6],
+      min: 0,
+      max: 6
+    }],
+    endDate: {
+      type: Date,
+      validate: {
+        validator: function(value) {
+          if (this.recurring && this.recurring.days && this.recurring.days.length > 0 && value) {
+            return value > this.start;
+          }
+          return true;
+        },
+        message: 'End date must be after start date for recurring events'
+      }
+    },
+    generateUntil: {
+      type: Date,
+      default: function() {
+        if (this.recurring && this.recurring.days && this.recurring.days.length > 0) {
+          const oneMonthLater = new Date(this.start);
+          oneMonthLater.setMonth(oneMonthLater.getMonth() + 1);
+          return oneMonthLater;
+        }
+        return null;
+      }
+    },
+    originalEvent: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Event',
+      default: null
+    }
   }
 }, {
   timestamps: true
 });
 
-// Индексы для оптимизации запросов
 eventSchema.index({ calendar: 1 });
 eventSchema.index({ start: 1, end: 1 });
 eventSchema.index({ creator: 1 });
 eventSchema.index({ type: 1 });
+eventSchema.index({ 'recurring.originalEvent': 1 });
+eventSchema.index({ 'recurring.days': 1 });
 
-// Виртуальное поле для длительности события
 eventSchema.virtual('duration').get(function() {
   return this.end - this.start;
 });
 
-// Метод для проверки, является ли событие активным
 eventSchema.methods.isActive = function() {
   const now = new Date();
   return now >= this.start && now <= this.end;
 };
 
-// Middleware для установки дефолтной длительности
+eventSchema.methods.isRecurring = function() {
+  return this.recurring && 
+         this.recurring.days && 
+         this.recurring.days.length > 0;
+};
+
 eventSchema.pre('save', function(next) {
   if (this.type === 'arrangement' && !this.end) {
-    // Устанавливаем длительность 1 час по умолчанию для встреч
     this.end = new Date(this.start.getTime() + 60 * 60 * 1000);
   }
   
   if (this.type === 'reminder' && !this.reminderTime) {
-    // Напоминание за 15 минут по умолчанию
     this.reminderTime = new Date(this.start.getTime() - 15 * 60 * 1000);
+  }
+  
+  if (this.type === 'task' && !this.end) {
+    this.end = new Date(this.start.getTime() + 30 * 60 * 1000);
   }
   
   next();
 });
 
-
-// models/Event.js (добавляем в конец файла)
-
-// Составные индексы для частых запросов
-eventSchema.index({ calendar: 1, start: 1 }); // Для получения событий календаря по дате
-eventSchema.index({ creator: 1, start: 1 }); // Для получения событий пользователя
-eventSchema.index({ type: 1, start: 1 }); // Для фильтрации по типу и дате
-eventSchema.index({ invitedEmails: 1 }); // Для поиска по приглашенным email
-
-// Текстовый индекс для поиска по названию и описанию
+eventSchema.index({ calendar: 1, start: 1 });
+eventSchema.index({ creator: 1, start: 1 });
+eventSchema.index({ type: 1, start: 1 });
+eventSchema.index({ invitedEmails: 1 });
 eventSchema.index({ 
   title: 'text', 
   description: 'text' 
-});
-
-// Middleware для очистки при удалении пользователя
-eventSchema.pre('deleteMany', async function(next) {
-  // Этот middleware сработает при удалении многих событий
-  next();
 });
 
 module.exports = mongoose.model('Event', eventSchema);

@@ -1,6 +1,5 @@
 const nodemailer = require('nodemailer');
 
-// Настройка транспорта для Gmail
 const createTransporter = () => {
   return nodemailer.createTransport({
     service: 'gmail',
@@ -11,28 +10,27 @@ const createTransporter = () => {
   });
 };
 
-// Шаблон email приглашения
 const createInvitationEmail = (event, calendar, inviterName, inviteeEmail) => {
-  const subject = `Приглашение на событие: ${event.title}`;
+  const subject = `Event invitation: ${event.title}`;
   const html = `
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-      <h2 style="color: #3788d8;">Приглашение на событие</h2>
-      <p>Здравствуйте!</p>
-      <p><strong>${inviterName}</strong> приглашает вас на событие:</p>
+      <h2 style="color: #3788d8;">Event invitation</h2>
+      <p>Hello!</p>
+      <p><strong>${inviterName}</strong> invites you to the event:</p>
       
       <div style="background: #f5f5f5; padding: 15px; border-radius: 5px; margin: 15px 0;">
         <h3 style="margin-top: 0;">${event.title}</h3>
-        <p><strong>Дата и время:</strong> ${new Date(event.start).toLocaleString('ru-RU')}</p>
-        <p><strong>Календарь:</strong> ${calendar.name}</p>
-        ${event.description ? `<p><strong>Описание:</strong> ${event.description}</p>` : ''}
-        ${event.location ? `<p><strong>Место:</strong> ${event.location}</p>` : ''}
+        <p><strong>Date and time:</strong> ${new Date(event.start).toLocaleString()}</p>
+        <p><strong>Calendar:</strong> ${calendar.name}</p>
+        ${event.description ? `<p><strong>Description:</strong> ${event.description}</p>` : ''}
+        ${event.location ? `<p><strong>Location:</strong> ${event.location}</p>` : ''}
       </div>
       
-      <p>Для просмотра деталей события, перейдите в приложение Chronos.</p>
+      <p>To view event details, go to the Chronos application.</p>
       
       <hr style="border: none; border-top: 1px solid #eee; margin: 20px 0;">
       <p style="color: #666; font-size: 12px;">
-        Это автоматическое сообщение от системы Chronos Calendar.
+        This is an automated message from the Chronos Calendar system.
       </p>
     </div>
   `;
@@ -40,11 +38,10 @@ const createInvitationEmail = (event, calendar, inviterName, inviteeEmail) => {
   return { subject, html };
 };
 
-// Отправка приглашения
 exports.sendEventInvitation = async (event, calendar, inviter, inviteeEmail) => {
   try {
-    console.log('🔄 Попытка отправить email на:', inviteeEmail);
-    console.log('📧 Используем Gmail:', process.env.GMAIL_USER);
+    console.log('Attempting to send email to:', inviteeEmail);
+    console.log('Using Gmail:', process.env.GMAIL_USER);
     
     const transporter = createTransporter();
     
@@ -60,13 +57,13 @@ exports.sendEventInvitation = async (event, calendar, inviter, inviteeEmail) => 
       to: inviteeEmail,
       subject: subject,
       html: html,
-      text: `Приглашение на событие: ${event.title}. Дата: ${event.start}. От: ${inviter.name}`
+      text: `Event invitation: ${event.title}. Date: ${event.start}. From: ${inviter.name}`
     };
 
-    console.log('📤 Отправка через Gmail...');
+    console.log('Sending via Gmail...');
     const info = await transporter.sendMail(mailOptions);
     
-    console.log('✅ Email отправлен! ID:', info.messageId);
+    console.log('Email sent! ID:', info.messageId);
     
     return { 
       success: true, 
@@ -74,7 +71,7 @@ exports.sendEventInvitation = async (event, calendar, inviter, inviteeEmail) => 
     };
     
   } catch (error) {
-    console.error('❌ Ошибка отправки Gmail:', error.message);
+    console.error('Gmail sending error:', error.message);
     return { success: false, error: error.message };
   }
 };

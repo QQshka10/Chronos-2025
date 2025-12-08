@@ -1,49 +1,41 @@
-// В начале файла controllers/calendarController.js
-const { Calendar, Event, User } = require('../models'); // ← ДОБАВЬ User
+const { Calendar, Event, User } = require('../models');
 const { ObjectId } = require('mongoose').Types;
 
-// Получить все календари пользователя (включая shared)
-// calendarController.js
-
 exports.getUserCalendars = async (req, res) => {
-  try {
-    // 1. Явно перетворюємо ID користувача на рядок для пошуку
-    const userIdString = req.user._id.toString(); 
+  try {
+    const userIdString = req.user._id.toString();
 
-    // Находим календари где пользователь владелец или участник
-    const calendars = await Calendar.find({
-      $or: [
-        { owner: userIdString }, // 👈 ВИКОРИСТОВУЄМО РЯДОК ДЛЯ OWNER
-        { 'participants.user': userIdString } // 👈 ВИКОРИСТОВУЄМО РЯДОК ДЛЯ PARTICIPANTS
-      ]
-    })
-    .populate('owner', 'name email')
-    .populate('participants.user', 'name email')
-    .sort({ isDefault: -1, createdAt: -1 });
+    const calendars = await Calendar.find({
+      $or: [
+        { owner: userIdString },
+        { 'participants.user': userIdString }
+      ]
+    })
+    .populate('owner', 'name email')
+    .populate('participants.user', 'name email')
+    .sort({ isDefault: -1, createdAt: -1 });
 
-    res.json({
-      success: true,
-      count: calendars.length,
-      data: calendars // ✅ ПЕРЕКОНАЙТЕСЯ, ЩО ВИКОРИСТОВУЄТЕ КЛЮЧ 'data'
-    });
+    res.json({
+      success: true,
+      count: calendars.length,
+      data: calendars
+    });
 
-  } catch (error) {
-    console.error('Get calendars error:', error);
-    res.status(500).json({
-      success: false,
-      message: 'Error fetching calendars',
-      error: error.message
-    });
-  }
+  } catch (error) {
+    console.error('Get calendars error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Error fetching calendars',
+      error: error.message
+    });
+  }
 };
 
-// Создать новый календарь
 exports.createCalendar = async (req, res) => {
   try {
     const { name, description, color } = req.body;
     const userId = req.user._id;
 
-    // Проверяем обязательные поля
     if (!name) {
       return res.status(400).json({
         success: false,
@@ -51,26 +43,24 @@ exports.createCalendar = async (req, res) => {
       });
     }
 
-    // Создаем календарь
-    let calendar = new Calendar({
-      name,
-      description,
-      color: color || '#3788d8',
-      owner: userId,
-      participants: []
-    });
+    let calendar = new Calendar({
+      name,
+      description,
+      color: color || '#3788d8',
+      owner: userId,
+      participants: []
+    });
 
     calendar = await calendar.save();
 
-    // Заполняем данные владельца
     await calendar.populate('owner', 'name email');
-    await calendar.populate('participants.user', 'name email'); 
+    await calendar.populate('participants.user', 'name email');
 
-    res.status(201).json({
-      success: true,
-      message: 'Calendar created successfully',
-      data: calendar
-    });
+    res.status(201).json({
+      success: true,
+      message: 'Calendar created successfully',
+      data: calendar
+    });
 
   } catch (error) {
     console.error('Create calendar error:', error);
@@ -82,14 +72,12 @@ exports.createCalendar = async (req, res) => {
   }
 };
 
-// Обновить календарь
 exports.updateCalendar = async (req, res) => {
   try {
     const { id } = req.params;
     const { name, description, color } = req.body;
     const userId = req.user._id;
 
-    // Находим календарь
     const calendar = await Calendar.findById(id);
     
     if (!calendar) {
@@ -99,7 +87,6 @@ exports.updateCalendar = async (req, res) => {
       });
     }
 
-    // Проверяем права на редактирование
     if (!calendar.canEdit(userId)) {
       return res.status(403).json({
         success: false,
@@ -107,7 +94,6 @@ exports.updateCalendar = async (req, res) => {
       });
     }
 
-    // Обновляем поля
     if (name !== undefined) calendar.name = name;
     if (description !== undefined) calendar.description = description;
     if (color !== undefined) calendar.color = color;
@@ -132,7 +118,6 @@ exports.updateCalendar = async (req, res) => {
   }
 };
 
-// Удалить календарь
 exports.deleteCalendar = async (req, res) => {
   try {
     const { id } = req.params;
@@ -147,7 +132,6 @@ exports.deleteCalendar = async (req, res) => {
       });
     }
 
-    // Проверяем что пользователь владелец
     if (!calendar.owner.equals(userId)) {
       return res.status(403).json({
         success: false,
@@ -155,7 +139,6 @@ exports.deleteCalendar = async (req, res) => {
       });
     }
 
-    // Удаляем календарь (каскадное удаление событий сработает автоматически)
     await Calendar.deleteOne({ _id: id });
 
     res.json({
@@ -173,17 +156,12 @@ exports.deleteCalendar = async (req, res) => {
   }
 };
 
-
-// controllers/calendarController.js (добавляем в конец файла)
-
-// Поделиться календарем с пользователем
 exports.shareCalendar = async (req, res) => {
   try {
     const { id } = req.params;
     const { email, role = 'viewer' } = req.body;
     const userId = req.user._id;
 
-    // Находим календарь
     const calendar = await Calendar.findById(id);
     
     if (!calendar) {
@@ -193,7 +171,6 @@ exports.shareCalendar = async (req, res) => {
       });
     }
 
-    // Проверяем что пользователь владелец
     if (!calendar.owner.equals(userId)) {
       return res.status(403).json({
         success: false,
@@ -201,7 +178,6 @@ exports.shareCalendar = async (req, res) => {
       });
     }
 
-    // Находим пользователя по email
     const userToShare = await User.findOne({ email });
     
     if (!userToShare) {
@@ -211,7 +187,6 @@ exports.shareCalendar = async (req, res) => {
       });
     }
 
-    // Проверяем что не делимся с самим собой
     if (userToShare._id.equals(userId)) {
       return res.status(400).json({
         success: false,
@@ -219,7 +194,6 @@ exports.shareCalendar = async (req, res) => {
       });
     }
 
-    // Проверяем что пользователь еще не добавлен
     const alreadyParticipant = calendar.participants.find(
       p => p.user.equals(userToShare._id)
     );
@@ -231,7 +205,6 @@ exports.shareCalendar = async (req, res) => {
       });
     }
 
-    // Добавляем пользователя в участники
     calendar.participants.push({
       user: userToShare._id,
       role
@@ -256,13 +229,11 @@ exports.shareCalendar = async (req, res) => {
   }
 };
 
-// Удалить участника из календаря
 exports.removeParticipant = async (req, res) => {
   try {
     const { id, userId } = req.params;
     const currentUserId = req.user._id;
 
-    // Находим календарь
     const calendar = await Calendar.findById(id);
     
     if (!calendar) {
@@ -272,7 +243,6 @@ exports.removeParticipant = async (req, res) => {
       });
     }
 
-    // Проверяем что пользователь владелец
     if (!calendar.owner.equals(currentUserId)) {
       return res.status(403).json({
         success: false,
@@ -280,7 +250,6 @@ exports.removeParticipant = async (req, res) => {
       });
     }
 
-    // Находим участника для удаления
     const participantIndex = calendar.participants.findIndex(
       p => p.user.toString() === userId
     );
@@ -292,7 +261,6 @@ exports.removeParticipant = async (req, res) => {
       });
     }
 
-    // Удаляем участника
     calendar.participants.splice(participantIndex, 1);
     await calendar.save();
     await calendar.populate('participants.user', 'name email');

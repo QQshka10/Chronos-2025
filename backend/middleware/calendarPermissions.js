@@ -1,8 +1,6 @@
 const { Calendar } = require('../models');
 
-// Middleware для проверки доступа к календарю
 const calendarPermissions = {
-  // Проверяет что пользователь имеет доступ к календарю (владелец или участник)
   hasAccess: async (req, res, next) => {
     try {
       const { id } = req.params;
@@ -17,7 +15,6 @@ const calendarPermissions = {
         });
       }
 
-      // Проверяем доступ
       if (!calendar.hasAccess(userId)) {
         return res.status(403).json({
           success: false,
@@ -25,7 +22,6 @@ const calendarPermissions = {
         });
       }
 
-      // Сохраняем календарь в запросе для последующего использования
       req.calendar = calendar;
       next();
 
@@ -39,7 +35,6 @@ const calendarPermissions = {
     }
   },
 
-  // Проверяет что пользователь может редактировать календарь (владелец или editor)
   canEdit: async (req, res, next) => {
     try {
       const { id } = req.params;
@@ -54,7 +49,6 @@ const calendarPermissions = {
         });
       }
 
-      // Проверяем права на редактирование
       if (!calendar.canEdit(userId)) {
         return res.status(403).json({
           success: false,
@@ -75,7 +69,6 @@ const calendarPermissions = {
     }
   },
 
-  // Проверяет что пользователь является владельцем календаря
   isOwner: async (req, res, next) => {
     try {
       const { id } = req.params;
@@ -90,7 +83,6 @@ const calendarPermissions = {
         });
       }
 
-      // Проверяем что пользователь владелец
       if (!calendar.owner.equals(userId)) {
         return res.status(403).json({
           success: false,

@@ -1,22 +1,17 @@
-/* Основні змінні теми */
 :root {
-  --bg-main: #020617;       /* slate-950 */
-  --bg-card: #0f172a;       /* slate-900 */
-  --bg-element: #1e293b;    /* slate-800 */
-  --bg-hover: #334155;      /* slate-700 */
-  --text-main: #e2e8f0;     /* slate-200 */
-  --text-muted: #94a3b8;    /* slate-400 */
-  --accent: #4f46e5;        /* indigo-600 */
-  --accent-hover: #4338ca;  /* indigo-700 */
-  
-  /* Колір для рамок інтерфейсу (кнопки, інпути) залишаємо темним, щоб їх було видно */
+  --bg-main: #020617;
+  --bg-card: #0f172a;
+  --bg-element: #1e293b;
+  --bg-hover: #334155;
+  --text-main: #e2e8f0;
+  --text-muted: #94a3b8;
+  --accent: #4f46e5;
+  --accent-hover: #4338ca;
   --ui-border-color: rgba(255, 255, 255, 0.1);
-  
-  /* Колір ліній сітки календаря - ПРОЗОРИЙ (прибираємо лінії) */
   --grid-line-color: transparent;
+  --grid-line-rgb: 255, 255, 255;
 }
 
-/* Контейнер всієї сторінки */
 .calendar-page-container {
   background-color: var(--bg-main);
   color: var(--text-main);
@@ -25,10 +20,9 @@
   font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
 }
 
-/* Основна картка */
 .calendar-card {
   background-color: var(--bg-card);
-  border: 1px solid var(--ui-border-color); /* Рамка навколо всього календаря залишається */
+  border: 1px solid var(--ui-border-color);
   border-radius: 1rem;
   box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
   overflow: hidden;
@@ -37,21 +31,19 @@
   flex-direction: column;
 }
 
-/* --- Тулбар (Верхня панель) --- */
 .custom-toolbar {
   display: flex;
   flex-direction: row;
   justify-content: space-between;
   align-items: center;
   padding: 1.5rem;
-  background-color: rgba(15, 23, 42, 0.9);
+  background-color: var(--bg-card);
   backdrop-filter: blur(8px);
-  border-bottom: 1px solid var(--grid-line-color); /* Прибираємо лінію під хедером */
+  border-bottom: 1px solid var(--grid-line-color);
   gap: 1rem;
   flex-wrap: wrap;
 }
 
-/* Групи кнопок */
 .nav-group, .view-switcher {
   display: flex;
   background-color: var(--bg-element);
@@ -77,14 +69,12 @@
   color: #fff;
 }
 
-/* Активний стан кнопок */
 .view-btn.active {
   background-color: var(--accent);
   color: white;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
 }
 
-/* Заголовок (Дата) */
 .calendar-title {
   margin: 0;
   font-size: 1.5rem;
@@ -95,7 +85,6 @@
   text-align: center;
 }
 
-/* Поле пошуку */
 .search-input {
   background-color: var(--bg-main);
   border: 1px solid var(--ui-border-color);
@@ -116,7 +105,6 @@
   color: var(--bg-hover);
 }
 
-/* Обгортка для самого календаря */
 .calendar-wrapper {
   flex: 1;
   background-color: var(--bg-card);
@@ -125,7 +113,6 @@
   position: relative;
 }
 
-/* --- Стилі для React-Big-Calendar (RBC) --- */
 .rbc-calendar {
   color: var(--text-muted);
   font-family: inherit;
@@ -135,9 +122,8 @@
   background-color: rgba(2, 6, 23, 0.3) !important;
 }
 
-/* Стилізація заголовків (Дні тижня) */
 .rbc-header {
-  border-bottom: 1px solid var(--grid-line-color) !important; /* Прозоро */
+  border-bottom: 1px solid var(--grid-line-color) !important;
   padding: 1rem 0 !important;
   font-size: 0.875rem;
   font-weight: 600;
@@ -147,28 +133,24 @@
 }
 
 .rbc-header + .rbc-header {
-  border-left: 1px solid var(--grid-line-color) !important; /* Прозоро */
+  border-left: 1px solid var(--grid-line-color) !important;
 }
 
-/* Видалення зайвих рамок */
 .rbc-month-view {
   border: none !important;
 }
 
-/* Вертикальні лінії сітки */
 .rbc-day-bg {
-  border-left: 1px solid var(--grid-line-color) !important; /* Прозоро */
+  border-left: 1px solid var(--grid-line-color) !important;
 }
 
-/* Горизонтальні лінії сітки */
 .rbc-month-row {
-  border-bottom: 1px solid var(--grid-line-color) !important; /* Прозоро */
+  border-bottom: 1px solid var(--grid-line-color) !important;
 }
 
-/* Поточний день */
 .rbc-today {
   background-color: rgba(79, 70, 229, 0.08) !important;
-  border-radius: 8px; /* Додаємо округлення, оскільки немає ліній */
+  border-radius: 8px;
 }
 
 .rbc-date-cell {
@@ -182,7 +164,6 @@
     border-left: 1px solid #334155;
 }
 
-/* Події */
 .rbc-event {
   border-radius: 6px !important;
   box-shadow: 0 2px 4px rgba(0,0,0,0.2);
@@ -193,7 +174,6 @@
     border-top: 2px solid #334155;
 }
 
-/* Адаптив */
 @media (max-width: 768px) {
   .custom-toolbar {
     flex-direction: column;
@@ -205,4 +185,163 @@
   .search-input {
     width: 100%;
   }
+}
+
+.no-calendars-center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 70vh;
+  text-align: center;
+}
+
+.empty-state {
+  max-width: 500px;
+  padding: 40px;
+}
+
+.empty-state h2 {
+  font-size: 2rem;
+  margin-bottom: 16px;
+  color: #e2e8f0;
+}
+
+.empty-state p {
+  font-size: 1.1rem;
+  color: #94a3b8;
+  margin-bottom: 32px;
+  line-height: 1.6;
+}
+
+.big-create-button {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border: none;
+  padding: 16px 32px;
+  font-size: 1.2rem;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+}
+
+.big-create-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+}
+
+.no-calendars-message {
+  color: #94a3b8;
+  font-style: italic;
+  padding: 10px;
+  text-align: center;
+  border: 1px dashed #475569;
+  border-radius: 6px;
+  margin: 10px 0;
+}
+
+[data-theme="dark"] {
+  --grid-line-color: rgba(255, 255, 255, 0.15);
+  --grid-line-rgb: 255, 255, 255;
+  --grid-line-dim: rgba(192, 192, 192, 0.1);
+}
+
+[data-theme="light"] {
+  --bg-main: #f8fafc;
+  --bg-card: #ffffff;
+  --bg-element: #f1f5f9;
+  --bg-hover: #e2e8f0;
+  --text-main: #1e293b;
+  --text-muted: #64748b;
+  --accent: #4f46e5;
+  --accent-hover: #4338ca;
+  --ui-border-color: rgba(0, 0, 0, 0.1);
+  --grid-line-color: rgba(0, 0, 0, 0.15);
+  --grid-line-rgb: 0, 0, 0;
+  --grid-line-dim: rgba(96, 96, 96, 0.08);
+}
+
+[data-theme="light"] .empty-state h2 {
+  color: #1e293b;
+}
+
+[data-theme="light"] .empty-state p {
+  color: #64748b;
+}
+
+[data-theme="light"] .no-calendars-message {
+  color: #64748b;
+  border-color: #cbd5e1;
+}
+
+.rbc-time-view .rbc-timeslot-group:nth-child(2n) {
+  border-bottom: 1px solid !important;
+  border-bottom-color: var(--grid-line-color) !important;
+}
+
+.rbc-time-view .rbc-timeslot-group:nth-child(2n+1) {
+  border-bottom: 0.5px solid !important;
+  border-bottom-color: var(--grid-line-dim) !important;
+}
+
+.rbc-time-view .rbc-timeslot-group:nth-child(4n) {
+  border-bottom-width: 1.5px !important;
+  border-bottom-color: var(--grid-line-color) !important;
+}
+
+.rbc-time-view .rbc-day-slot {
+  border-right: 0.5px solid var(--grid-line-dim) !important;
+}
+
+.rbc-time-view .rbc-time-header {
+  border-bottom: 1.5px solid var(--grid-line-color) !important;
+}
+
+.rbc-time-view .rbc-time-header-content {
+  border-left: 0.5px solid var(--grid-line-dim) !important;
+}
+
+.rbc-time-content > * + * > * {
+  border-left: 0.5px solid var(--grid-line-dim) !important;
+}
+
+.rbc-current-time-indicator {
+  background-color: var(--accent) !important;
+  height: 2px !important;
+}
+
+.rbc-current-time-indicator::before {
+  background-color: var(--accent) !important;
+  border: 3px solid var(--bg-card) !important;
+}
+
+.rbc-month-view .rbc-day-bg {
+  border: 0.5px solid var(--grid-line-dim) !important;
+}
+
+.rbc-month-view .rbc-row {
+  border-bottom: 0.5px solid var(--grid-line-dim) !important;
+}
+
+.rbc-time-view .rbc-time-gutter {
+  background-color: var(--bg-element);
+  border-right: 1px solid var(--grid-line-color) !important;
+}
+
+.rbc-time-view .rbc-time-gutter .rbc-timeslot-group {
+  border-bottom: 0.5px solid var(--grid-line-dim) !important;
+}
+
+[data-theme="dark"] .rbc-time-view .rbc-timeslot-group:nth-child(2n+1) {
+  border-bottom-style: dashed !important;
+  border-bottom-color: rgba(180, 180, 180, 0.15) !important;
+}
+
+[data-theme="light"] .rbc-time-view .rbc-timeslot-group:nth-child(2n+1) {
+  border-bottom-style: dotted !important;
+  border-bottom-color: rgba(80, 80, 80, 0.12) !important;
+}
+
+.rbc-time-view .rbc-timeslot-group:nth-child(2n+1) .rbc-time-slot {
+  border-bottom: 0.3px dotted var(--grid-line-dim) !important;
 }

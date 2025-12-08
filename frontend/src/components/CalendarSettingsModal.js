@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTheme } from '../context/ThemeContext';
 import '../css/CalendarSettingsModal.css'; 
 
 const CalendarSettingsModal = ({ isOpen, onClose, onSave, calendarToEdit, onShare }) => {
@@ -8,6 +9,7 @@ const CalendarSettingsModal = ({ isOpen, onClose, onSave, calendarToEdit, onShar
   const [inviteEmail, setInviteEmail] = useState('');
   const [canCreateEvents, setCanCreateEvents] = useState(false);
 
+  const { t } = useTheme();
   const isEditMode = calendarToEdit != null;
 
   useEffect(() => {
@@ -38,12 +40,12 @@ const CalendarSettingsModal = ({ isOpen, onClose, onSave, calendarToEdit, onShar
 
   const handleInvite = () => {
     if (!inviteEmail) {
-      alert('Please enter email');
+      alert(t('pleaseEnterEmail'));
       return;
     }
     const role = canCreateEvents ? 'editor' : 'viewer';
     onShare(calendarToEdit.id, inviteEmail, role);
-    onShare(calendarToEdit.id, inviteEmail);
+    
     setInviteEmail(''); 
   };
 
@@ -55,14 +57,14 @@ const CalendarSettingsModal = ({ isOpen, onClose, onSave, calendarToEdit, onShar
       <div className="modal-content" onClick={(e) => e.stopPropagation()}>
         
         <div className="modal-header">
-          <h2>{isEditMode ? 'Edit Calendar' : 'Create Calendar'}</h2>
+          <h2>{isEditMode ? t('editCalendar') : t('createCalendar')}</h2>
           <button className="close-button" onClick={onClose}>&times;</button>
         </div>
         
         <form onSubmit={handleSubmit}>
           
           <div className="modal-form-group">
-            <label htmlFor="cal-name">Title</label>
+            <label htmlFor="cal-name">{t('title')}</label>
             <input
               type="text"
               id="cal-name"
@@ -73,7 +75,7 @@ const CalendarSettingsModal = ({ isOpen, onClose, onSave, calendarToEdit, onShar
           </div>
           
           <div className="modal-form-group">
-            <label htmlFor="cal-desc">Description</label>
+            <label htmlFor="cal-desc">{t('description')}</label>
             <textarea
               id="cal-desc"
               value={description}
@@ -82,7 +84,7 @@ const CalendarSettingsModal = ({ isOpen, onClose, onSave, calendarToEdit, onShar
           </div>
           
           <div className="modal-form-group">
-            <label>Color</label>
+            <label>{t('color')}</label>
             <div className="color-picker">
               <input
                 type="color"
@@ -101,11 +103,11 @@ const CalendarSettingsModal = ({ isOpen, onClose, onSave, calendarToEdit, onShar
 
           {isEditMode && (
             <div className="modal-sharing-section">
-              <h3>Share</h3>
+              <h3>{t('share')}</h3>
               <div className="share-input-group">
                 <input
                   type="email"
-                  placeholder="friend@example.com"
+                  placeholder={t('emailPlaceholder')}
                   value={inviteEmail}
                   onChange={(e) => setInviteEmail(e.target.value)}
                 />
@@ -113,7 +115,7 @@ const CalendarSettingsModal = ({ isOpen, onClose, onSave, calendarToEdit, onShar
                   type="button"
                   onClick={handleInvite}
                 >
-                  Invite
+                  {t('invite')}
                 </button>
               </div>
               
@@ -125,7 +127,7 @@ const CalendarSettingsModal = ({ isOpen, onClose, onSave, calendarToEdit, onShar
                   onChange={(e) => setCanCreateEvents(e.target.checked)}
                 />
                 <label htmlFor="canCreate">
-                  Allow users to create and edit events
+                  {t('allowCreateEvents')}
                 </label>
               </div>
             </div>
@@ -133,10 +135,10 @@ const CalendarSettingsModal = ({ isOpen, onClose, onSave, calendarToEdit, onShar
 
           <div className="modal-actions">
             <button type="button" className="btn-cancel" onClick={onClose}>
-              Cancel
+              {t('cancel')}
             </button>
             <button type="submit" className="btn-save">
-              {isEditMode ? 'Save' : 'Create'}
+              {isEditMode ? t('save') : t('create')}
             </button>
           </div>
         </form>

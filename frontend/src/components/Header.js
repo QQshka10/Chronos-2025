@@ -1,11 +1,24 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext'; 
+import { useTheme } from '../context/ThemeContext';
 import '../css/Header.css'; 
+import NotificationsDropdown from './NotificationsDropdown';
+
 
 const Header = ({ onToggleMobileMenu }) => {
   const { user, logout } = useAuth(); 
+  const { 
+    theme, 
+    toggleTheme, 
+    language, 
+    changeLanguage, 
+    t, 
+    holidayCountry,       
+    changeHolidayCountry  
+  } = useTheme();
   const navigate = useNavigate();
+  const [showSettings, setShowSettings] = useState(false);
 
   const handleLogout = () => {
     logout();
@@ -15,7 +28,6 @@ const Header = ({ onToggleMobileMenu }) => {
   return (
     <>
       <header className="header">
-        {/* Ліва частина: Бургер + Лого */}
         <div className="header-left">
           <button className="mobile-menu-toggle" onClick={onToggleMobileMenu}>
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -27,27 +39,75 @@ const Header = ({ onToggleMobileMenu }) => {
           <Link to="/" className="logo">Chronos</Link>
         </div>
         
-        {/* Права частина: Кнопки авторизації */}
         <div className="auth-buttons">
+          <NotificationsDropdown />
+          
+          <div className="settings-container">
+            <button 
+              className="settings-btn"
+              onClick={() => setShowSettings(!showSettings)}
+            >
+              ⚙️
+            </button>
+            
+            {showSettings && (
+              <div className="settings-dropdown">
+                <div className="settings-item">
+                  <span>{t('theme')}</span>
+                  <button 
+                    className="theme-toggle"
+                    onClick={toggleTheme}
+                  >
+                    {theme === 'dark' ? '🌙 Dark' : '☀️ Light'}
+                  </button>
+                </div>
+                
+                <div className="settings-item">
+                  <span>{t('language')}</span>
+                  <select 
+                    value={language}
+                    onChange={(e) => changeLanguage(e.target.value)}
+                    className="language-select"
+                  >
+                    <option value="en">🇺🇸 English</option>
+                    <option value="uk">🇺🇦 Українська</option>
+                  </select>
+                </div>
+                <div className="settings-item">
+                  <span>{t('holidayCountry')}</span>
+                  <select 
+                    value={holidayCountry}
+                    onChange={(e) => changeHolidayCountry(e.target.value)}
+                    className="language-select"
+                  >
+                    <option value="UA">🇺🇦</option>
+                    <option value="PL">🇵🇱</option>
+                    <option value="DE">🇩🇪</option>
+                    <option value="US">🇺🇸</option>
+                    <option value="GB">🇬🇧</option>
+                    <option value="FR">🇫🇷</option>
+                  </select>
+                </div>
+              </div>
+            )}
+          </div>
+
           {user ? (
-            // Якщо користувач авторизований
             <>
               <span className="user-name">
-                {/* Безпечна перевірка: спочатку ім'я, потім email */}
-                Привіт, {user.name || user.email || 'Користувач'}!
+                {t('hello', { name: user.name || user.email || 'User' })}
               </span>
               <button onClick={handleLogout} className="auth-btn btn-logout">
-                Вийти
+                {t('logout')}
               </button>
             </>
           ) : (
-            // Якщо користувач НЕ авторизований
             <>
               <Link to="/login" className="auth-btn btn-login">
-                Увійти
+                {t('login')}
               </Link>
               <Link to="/register" className="auth-btn btn-register">
-                Реєстрація
+                {t('register')}
               </Link>
             </>
           )}

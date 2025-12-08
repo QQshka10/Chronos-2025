@@ -13,9 +13,9 @@
 }
 
 .calendar-list-item:hover {
-  background-color: #f4f4f4;
+  background-color: #2d3748; 
   border-radius: 4px;
-}
+} 
 
 .calendar-list-item input[type="checkbox"] {
   width: 18px;
@@ -61,4 +61,74 @@
 .calendar-list-actions button:hover {
   background-color: #e0e0e0;
   border-radius: 4px;
+}
+
+[data-theme="light"] .category-filter-item:hover,
+[data-theme="light"] .calendar-list-item:hover {
+  background-color: #f1f5f9;
+}
+
+[data-theme="light"] .calendar-list-actions button:hover {
+  background-color: #e2e8f0;
+}
+
+@media (max-width: 768px) {
+  .calendar-list-item {
+    font-size: 14px;
+    gap: 6px;
+    padding: 8px 6px;
+  }
+  
+  .calendar-list-item input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    min-height: 16px;
+  }
+  
+  .calendar-color-swatch {
+    width: 12px;
+    height: 12px;
+  }
+  
+  .calendar-list-actions {
+    display: flex;
+    gap: 4px;
+  }
+  
+  .calendar-list-actions button {
+    font-size: 12px;
+    padding: 4px 6px;
+    min-height: 28px;
+  }
+  
+  .calendar-list-container {
+    gap: 8px;
+  }
+}
+
+@media (max-width: 480px) {
+  .calendar-list-item {
+    font-size: 13px;
+  }
+  
+  .calendar-list-item input[type="checkbox"] {
+    width: 14px;
+    height: 14px;
+  }
+  
+  .calendar-color-swatch {
+    width: 10px;
+    height: 10px;
+  }
+  
+  .calendar-list-actions {
+    flex-direction: column;
+    gap: 2px;
+  }
+  
+  .calendar-list-actions button {
+    padding: 2px 4px;
+    font-size: 11px;
+    min-height: 24px;
+  }
 }

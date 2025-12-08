@@ -1,13 +1,11 @@
 const { getHolidays, createHolidayEvents } = require('../services/holidayService');
 const { Calendar } = require('../models');
 
-// Получить праздники для страны и года
 exports.getHolidays = async (req, res) => {
   try {
     const { country = 'UA', year = new Date().getFullYear() } = req.query;
     const userId = req.user._id;
 
-    // Валидация параметров
     if (year && (isNaN(year) || year < 2000 || year > 2100)) {
       return res.status(400).json({
         success: false,
@@ -35,7 +33,6 @@ exports.getHolidays = async (req, res) => {
   }
 };
 
-// Создать события праздников в календаре пользователя
 exports.createHolidayCalendar = async (req, res) => {
   try {
     const { country = 'UA', year = new Date().getFullYear(), calendarId } = req.body;
@@ -62,7 +59,6 @@ exports.createHolidayCalendar = async (req, res) => {
   }
 };
 
-// Получить календарь праздников пользователя
 exports.getHolidayCalendar = async (req, res) => {
   try {
     const userId = req.user._id;

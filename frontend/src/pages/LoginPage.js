@@ -34,7 +34,7 @@ const LoginPage = () => {
     <>
     <div className="login-page-container">
       <div className="login-card">
-        <h2 className="login-title">Вхід</h2>
+        <h2 className="login-title">Login</h2>
         
         {error && <div className="error-message">{error}</div>}
         
@@ -52,7 +52,7 @@ const LoginPage = () => {
           </div>
           
           <div className="form-group">
-            <label className="form-label">Пароль</label>
+            <label className="form-label">Password</label>
             <input 
               className="form-input"
               type="password" 
@@ -64,12 +64,12 @@ const LoginPage = () => {
           </div>
           
           <button type="submit" className="btn-submit">
-            Увійти
+            Login
           </button>
         </form>
         
         <div className="register-link-container">
-          <p>Don’t have an account?<Link to="/register">Sign up</Link></p>
+          <p>Don't have an account? <Link to="/register">Sign up</Link></p>
         </div>
       </div>
     </div>

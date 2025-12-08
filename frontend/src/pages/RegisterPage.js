@@ -22,15 +22,12 @@ const RegisterPage = () => {
     e.preventDefault();
     setError('');
     try {
-      // 1. Відправляємо запит на реєстрацію
       const { data } = await register(formData);
       
-      // 2. Якщо бекенд відразу повертає токен при реєстрації:
       if (data.token) {
-        authLogin(data); // Зберігаємо токен в контекст
-        navigate('/');   // Перекидаємо на календар
+        authLogin(data); 
+        navigate('/');  
       } else {
-        // Якщо токена немає, перекидаємо на логін
         navigate('/login');
       }
     } catch (err) {
@@ -43,13 +40,13 @@ const RegisterPage = () => {
     <>
     <div className="register-page-container">
       <div className="register-card">
-        <h2 className="register-title">Реєстрація</h2>
+        <h2 className="register-title">Sign Up</h2>
         
         {error && <div className="error-message">{error}</div>}
         
         <form onSubmit={handleSubmit}>
           <div className="form-group">
-            <label className="form-label">Ім'я:</label>
+            <label className="form-label">Name:</label>
             <input 
               className="form-input"
               type="text" 
@@ -57,7 +54,7 @@ const RegisterPage = () => {
               required 
               value={formData.name} 
               onChange={handleChange}
-              placeholder="Ваше ім'я"
+              placeholder="Your name"
             />
           </div>
           
@@ -75,7 +72,7 @@ const RegisterPage = () => {
           </div>
           
           <div className="form-group">
-            <label className="form-label">Пароль:</label>
+            <label className="form-label">Password:</label>
             <input 
               className="form-input"
               type="password" 
@@ -88,12 +85,12 @@ const RegisterPage = () => {
           </div>
           
           <button type="submit" className="btn-submit">
-            Зареєструватися
+            Sign Up
           </button>
         </form>
         
         <div className="login-link-container">
-          <p>Вже є акаунт? <Link to="/login">Увійти</Link></p>
+          <p>Already have an account? <Link to="/login">Log In</Link></p>
         </div>
       </div>
     </div>

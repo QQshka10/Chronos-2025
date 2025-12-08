@@ -1,17 +1,14 @@
 const User = require('../models/User');
 const jwt = require('jsonwebtoken');
 
-// Генерация JWT токена
 const generateToken = (userId) => {
   return jwt.sign({ userId }, process.env.JWT_SECRET, { expiresIn: '30d' });
 };
 
-// Регистрация пользователя
 exports.register = async (req, res) => {
   try {
     const { email, password, name } = req.body;
 
-    // Проверка обязательных полей
     if (!email || !password || !name) {
       return res.status(400).json({
         success: false,
@@ -19,7 +16,6 @@ exports.register = async (req, res) => {
       });
     }
 
-    // Проверяем существует ли пользователь
     const existingUser = await User.findOne({ email });
     if (existingUser) {
       return res.status(400).json({
@@ -28,17 +24,13 @@ exports.register = async (req, res) => {
       });
     }
 
-    // Создаем пользователя
     const user = await User.create({
       email,
-      password, // Пароль автоматически хешируется в модели User
+      password,
       name
     });
 
-    // Генерируем токен
     const token = generateToken(user._id);
-
-    // TODO: Автоматически создавать основной календарь (в следующем шаге)
 
     res.status(201).json({
       success: true,
@@ -61,12 +53,10 @@ exports.register = async (req, res) => {
   }
 };
 
-// Логин пользователя
 exports.login = async (req, res) => {
   try {
     const { email, password } = req.body;
 
-    // Проверка обязательных полей
     if (!email || !password) {
       return res.status(400).json({
         success: false,
@@ -74,7 +64,6 @@ exports.login = async (req, res) => {
       });
     }
 
-    // Находим пользователя
     const user = await User.findOne({ email });
     if (!user) {
       return res.status(401).json({
@@ -83,7 +72,6 @@ exports.login = async (req, res) => {
       });
     }
 
-    // Проверяем пароль
     const isPasswordCorrect = await user.correctPassword(password, user.password);
     if (!isPasswordCorrect) {
       return res.status(401).json({
@@ -92,7 +80,6 @@ exports.login = async (req, res) => {
       });
     }
 
-    // Генерируем токен
     const token = generateToken(user._id);
 
     res.json({

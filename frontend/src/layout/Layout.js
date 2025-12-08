@@ -1,15 +1,18 @@
-import React, { useState, useEffect, useRef } from 'react'; // 👈 Додайте useRef
-import { Outlet } from 'react-router-dom'; 
+import React, { useState, useEffect, useRef } from 'react';
+import { Outlet } from 'react-router-dom';
 import Header from '../components/Header';
 import Sidebar from '../components/Sidebar';
+import Footer from '../components/Footer';
 import CalendarSettingsModal from '../components/CalendarSettingsModal';
 import { CATEGORIES } from '../constants';
 import '../css/Layout.css';
+import { useTheme } from '../context/ThemeContext';
 
 import { 
   getCalendars, createCalendar, updateCalendar, deleteCalendar,
   getEvents, createEvent, updateEvent, deleteEvent,
-  shareCalendar, getHolidays, createHolidayCalendar
+  shareCalendar, getHolidays, createHolidayCalendar,
+  getCategories, createCategory, deleteCategory, sendEventInvites
 } from '../services/apiService';
 
 const initializeCategories = () => {
@@ -31,7 +34,9 @@ const Layout = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [modalConfig, setModalConfig] = useState({ isOpen: false, calendar: null });
 
-  // 👇 ОТРИМУЄМО ID ПОТОЧНОГО КОРИСТУВАЧА
+  const [userCategories, setUserCategories] = useState([]);
+
+  const { holidayCountry } = useTheme();
   const [currentUser, setCurrentUser] = useState(null);
   useEffect(() => {
     const userStr = localStorage.getItem('user');
@@ -42,13 +47,10 @@ const Layout = () => {
   }, []);
   const currentUserId = currentUser?.id || currentUser?._id;
 
-  // 👇 ЗАХИСТ ВІД ДУБЛЮВАННЯ (Ref не викликає ре-рендер)
   const isInitializingRef = useRef(false);
 
-  // --- 1. ЗАВАНТАЖЕННЯ КАЛЕНДАРІВ ---
   useEffect(() => {
     const initCalendars = async () => {
-      // Якщо вже ініціалізуємо, зупиняємось (захист від React Strict Mode)
       if (isInitializingRef.current) return;
       isInitializingRef.current = true;
 
@@ -58,28 +60,25 @@ const Layout = () => {
         
         let calendarList = Array.isArray(data) ? data : [];
 
-        // 👇 ЛОГІКА АВТО-СТВОРЕННЯ (ПОВЕРНУЛИ НАЗАД)
         if (calendarList.length === 0) {
-            console.log("Календарів немає. Створюємо головний...");
+            console.log("No calendars found. Creating main calendar...");
             try {
                 const createResponse = await createCalendar({
-                    name: "Мій календар",
-                    description: "Основний календар",
+                    name: "My Calendar",
+                    description: "Main calendar",
                     color: "#3174ad",
-                    isDefault: true // Пробуємо передати, навіть якщо бек не обробить
+                    isDefault: true
                 });
                 
                 const newCalData = createResponse.data.data || createResponse.data;
                 if (newCalData) {
-                    // Додаємо створений календар у список
                     calendarList = [newCalData];
                 }
             } catch (createError) {
-                console.error("Не вдалося створити календар:", createError);
+                console.error("Failed to create calendar:", createError);
             }
         }
 
-        // Нормалізація
         const formattedCalendars = calendarList.map(cal => ({
           ...cal,
           id: cal._id || cal.id
@@ -87,20 +86,17 @@ const Layout = () => {
 
         setCalendars(formattedCalendars);
         
-        // Вибираємо всі
         const initialSelected = formattedCalendars.reduce((acc, cal) => {
           if (cal.id) acc[cal.id] = true; 
           return acc;
         }, {});
         
-        // Вмикаємо свята (важливо зробити це тут)
         initialSelected['cal-holidays'] = true;
         
         setSelectedCalendars(initialSelected);
       } catch (err) {
         console.error("Failed to fetch calendars", err);
       } finally {
-        // Знімаємо блокування через невелику затримку
         setTimeout(() => { isInitializingRef.current = false; }, 1000);
       }
     };
@@ -108,26 +104,39 @@ const Layout = () => {
     initCalendars();
   }, []);
 
-  // --- 2. ЗАВАНТАЖЕННЯ ПОДІЙ ---
+  useEffect(() => {
+    const loadUserCategories = async () => {
+      if (!currentUser) return;
+      
+      try {
+        const response = await getCategories();
+        const userCategoriesData = response.data.data || response.data || [];
+        setUserCategories(userCategoriesData);
+      } catch (err) {
+        console.error('Failed to load user categories', err);
+      }
+    };
+    
+    loadUserCategories();
+  }, [currentUser]);
+
   useEffect(() => {
     const fetchData = async () => {
       try {
         const response = await getEvents();
         const responseBody = response.data;
         
-        console.log("Events Response Raw:", responseBody); // Для перевірки в консолі
+        console.log("Events Response Raw:", responseBody);
 
-        // 👇 ВИПРАВЛЕННЯ: Шукаємо масив у полі 'events' або 'data'
         let eventsList = [];
         if (Array.isArray(responseBody)) {
             eventsList = responseBody;
         } else if (Array.isArray(responseBody.events)) {
-            eventsList = responseBody.events; // 👈 Для вашого поточного бекенду
+            eventsList = responseBody.events;
         } else if (Array.isArray(responseBody.data)) {
             eventsList = responseBody.data;
         }
 
-        // Якщо не знайшли масив - виходимо
         if (!Array.isArray(eventsList)) {
              console.error("API did not return an array for events. Got:", responseBody);
              return;
@@ -138,17 +147,14 @@ const Layout = () => {
           id: event._id || event.id,
           start: new Date(event.start),
           end: new Date(event.end),
-          // Обробка calendarId
           calendarId: (event.calendar && typeof event.calendar === 'object') 
             ? (event.calendar._id || event.calendar.id)
             : (event.calendar || event.calendarId),
-          // Обробка category
           category: event.type || event.category,
-          // Обробка статусу
           isDone: event.isCompleted || false
         }));
         
-        console.log("Formatted Events:", formattedEvents); // Перевірка оброблених даних
+        console.log("Formatted Events:", formattedEvents);
         setEvents(formattedEvents);
       } catch (err) {
         console.error("Failed to fetch events", err);
@@ -157,21 +163,19 @@ const Layout = () => {
     fetchData();
   }, []); 
 
-  // --- 3. ЗАВАНТАЖЕННЯ СВЯТ ---
   const currentYear = currentDate.getFullYear();
-  // Перевіряємо наявність ключа, тільки якщо selectedCalendars вже заповнено
   const isHolidaysSelected = Object.keys(selectedCalendars).length > 0 ? selectedCalendars['cal-holidays'] : false;
 
   useEffect(() => {
     const fetchHolidaysData = async () => {
       try {
-        const response = await getHolidays('UA', currentYear);
+        const response = await getHolidays(holidayCountry, currentYear);
         let holidaysList = response.data.data || response.data;
 
         if (!Array.isArray(holidaysList) || holidaysList.length === 0) {
           try {
-            await createHolidayCalendar('UA', currentYear);
-            const retryResponse = await getHolidays('UA', currentYear);
+            await createHolidayCalendar(holidayCountry, currentYear);
+            const retryResponse = await getHolidays(holidayCountry, currentYear);
             holidaysList = retryResponse.data.data || retryResponse.data || [];
           } catch (e) { console.error(e); }
         }
@@ -194,7 +198,6 @@ const Layout = () => {
       }
     };
 
-    // Запускаємо, тільки якщо прапорець увімкнено (або за замовчуванням при старті)
     if (isHolidaysSelected) {
       fetchHolidaysData();
     } else {
@@ -202,8 +205,6 @@ const Layout = () => {
     }
   }, [isHolidaysSelected, currentYear]);
 
-
-  // --- ОБРОБНИКИ ---
   const toggleMobileMenu = () => setIsMobileMenuOpen(!isMobileMenuOpen);
 
   const handleCategoryToggle = (categoryId) => {
@@ -214,10 +215,35 @@ const Layout = () => {
     setSelectedCalendars(prev => ({ ...prev, [calendarId]: !prev[calendarId] }));
   };
 
+  const handleAddCategory = async (categoryData) => {
+    try {
+      const response = await createCategory(categoryData);
+      const newCategory = response.data.data || response.data;
+      setUserCategories(prev => [...prev, newCategory]);
+    } catch (error) {
+      console.error('Failed to create category', error);
+      alert(error.response?.data?.message || 'Failed to create category');
+    }
+  };
+
+  const handleDeleteCategory = async (categoryId) => {
+    if (!window.confirm('Delete this category? Events will keep this category.')) {
+      return;
+    }
+    
+    try {
+      await deleteCategory(categoryId);
+      setUserCategories(prev => prev.filter(cat => cat.id !== categoryId));
+    } catch (error) {
+      console.error('Failed to delete category', error);
+      alert(error.response?.data?.message || 'Failed to delete category');
+    }
+  };
+
   const handleShareCalendar = async (calendarId, email, role = 'viewer') => {
     try {
       await shareCalendar(calendarId, email, role);
-      alert(`Запрошення надіслано ${email}!`);
+      alert(`Invitation sent to ${email}!`);
       handleCloseModal();
     } catch (error) {
       console.error("Share failed", error);
@@ -271,16 +297,34 @@ const Layout = () => {
         start: finalStart,
         end: finalEnd,
         description: eventData.description,
-        calendar: eventData.calendarId, 
-        type: eventData.category,
+        calendar: eventData.calendar, 
+        type: eventData.type, 
         color: eventData.color,
         ...(eventData.location && { location: eventData.location }),
         ...(eventData.isDone !== undefined && { isCompleted: eventData.isDone }),
         ...(eventData.inviteEmail && { invitedEmails: [eventData.inviteEmail] })
       };
 
+      if (eventData.recurring && eventData.recurring.days && eventData.recurring.days.length > 0) {
+        apiPayload.recurring = {
+          days: eventData.recurring.days,
+          endDate: eventData.recurring.endDate || null
+        };
+      }      
       const { data } = await createEvent(apiPayload);
       const responseData = data.data || data;
+      const newEventId = responseData._id || responseData.id;
+
+      if (eventData.inviteEmail) {
+          try {
+              console.log(`Sending invite to ${eventData.inviteEmail} for event ${newEventId}...`);
+              await sendEventInvites(newEventId, [eventData.inviteEmail]);
+              alert(`Подію створено та запрошення надіслано на ${eventData.inviteEmail}!`);
+          } catch (inviteError) {
+              console.error("Failed to send invite:", inviteError);
+              alert("Подію створено, але не вдалося надіслати email-запрошення.");
+          }
+      }
 
       const newEvent = {
         ...responseData,
@@ -295,30 +339,77 @@ const Layout = () => {
       
       setEvents(prev => [...prev, newEvent]);
     } catch (error) {
+      console.error('Full error:', error.response?.data);
       alert(`Failed: ${error.response?.data?.message || error.message}`);
+      if (error.response?.data?.errors) {
+        console.log('Validation errors:', error.response.data.errors);
+      }
     }
   };
 
   const handleUpdateEvent = async (updatedFormData, eventId) => {
+    console.log('UPDATE EVENT - INPUT:', { 
+      updatedFormData, 
+      eventId,
+      keys: Object.keys(updatedFormData)
+    });
+    
     try {
       let finalStart = new Date(updatedFormData.start);
       let finalEnd = new Date(updatedFormData.end);
       if (finalEnd <= finalStart) finalEnd = new Date(finalStart.getTime() + 60000);
 
+      const isRecurringUpdate = updatedFormData.recurring && 
+                                updatedFormData.recurring.days && 
+                                updatedFormData.recurring.days.length > 0;
+
       const apiPayload = {
         title: updatedFormData.title,
         start: finalStart,
         end: finalEnd,
-        description: updatedFormData.description,
-        calendar: updatedFormData.calendarId,
-        type: updatedFormData.category,
+        description: updatedFormData.description || '',
+        calendar: updatedFormData.calendar || updatedFormData.calendarId,
+        type: updatedFormData.type || updatedFormData.category || 'arrangement',
         color: updatedFormData.color,
         ...(updatedFormData.location && { location: updatedFormData.location }),
         ...(updatedFormData.isDone !== undefined && { isCompleted: updatedFormData.isDone }),
+        ...(updatedFormData.recurring && { recurring: updatedFormData.recurring }),
+        updateAllRecurring: isRecurringUpdate
       };
 
-      const { data } = await updateEvent(eventId, apiPayload);
-      const responseData = data.data || data;
+      console.log('Sending update payload:', JSON.stringify(apiPayload, null, 2));
+
+      const response = await updateEvent(eventId, apiPayload);
+      console.log('Update response:', response.data);
+
+      if (response.data.success) {
+        try {
+          const eventsResponse = await getEvents();
+          const eventsList = eventsResponse.data.events || eventsResponse.data.data || eventsResponse.data;
+          
+          if (Array.isArray(eventsList)) {
+            const formattedEvents = eventsList.map(event => ({
+              ...event,
+              id: event._id || event.id,
+              start: new Date(event.start),
+              end: new Date(event.end),
+              calendarId: (event.calendar && typeof event.calendar === 'object') 
+                ? (event.calendar._id || event.calendar.id)
+                : (event.calendar || event.calendarId),
+              category: event.type || event.category,
+              isDone: event.isCompleted || false
+            }));
+            
+            setEvents(formattedEvents);
+            console.log('Calendar refreshed:', formattedEvents.length, 'events');
+          }
+        } catch (refreshError) {
+          console.error('Refresh error:', refreshError);
+        }
+        
+      }
+
+      const responseData = response.data.data || response.data;
       
       const updatedEvent = {
         ...responseData,
@@ -326,14 +417,23 @@ const Layout = () => {
         start: new Date(responseData.start),
         end: new Date(responseData.end),
         calendarId: responseData.calendar?._id || responseData.calendar,
-        category: responseData.type,
+        category: responseData.type || updatedFormData.category,
         isDone: responseData.isCompleted,
         color: responseData.color
       };
 
-      setEvents(prev => prev.map(e => (e.id === eventId ? updatedEvent : e)));
+      console.log('Updated event object:', updatedEvent);
+
+      setEvents(prev => prev.map(e => e.id === eventId ? updatedEvent : e));
+      
+      return { success: true };
     } catch (error) {
-      alert("Failed to update");
+      console.error('Update error:', error);
+      console.error('Error response:', error.response?.data);
+      console.error('Error message:', error.message);
+      
+      alert(`Failed to update: ${error.response?.data?.message || error.message}`);
+      return { success: false, error };
     }
   };
 
@@ -369,6 +469,9 @@ const Layout = () => {
           onCategoryToggle={handleCategoryToggle}
           isMobileMenuOpen={isMobileMenuOpen}
           onDeleteClick={handleDeleteCalendar}
+          userCategories={userCategories}
+          onAddCategory={handleAddCategory}
+          onDeleteCategory={handleDeleteCategory}
         />
         
         <main className="page-content">
@@ -382,10 +485,14 @@ const Layout = () => {
             onCreateEvent: handleCreateEvent,
             onUpdateEvent: handleUpdateEvent,
             onDeleteEvent: handleDeleteEvent,
-            currentUserId
+            currentUserId,
+            onCreateCalendar: handleCreateNewCalendar,
+            userCategories,
+            onAddCategory: handleAddCategory
           }} />
         </main>
       </div>
+      <Footer />
       <CalendarSettingsModal 
         isOpen={modalConfig.isOpen}
         calendarToEdit={modalConfig.calendar}

@@ -1,8 +1,11 @@
 import React from 'react';
 import moment from 'moment';
+import { useTheme } from '../context/ThemeContext'; 
 import '../css/EventPreviewModal.css'; 
 
 const EventPreviewModal = ({ event, onClose, onEdit, onToggleStatus }) => {
+  const { t } = useTheme();
+  
   if (!event) return null; 
 
   const format = 'D MMMM YYYY, HH:mm';
@@ -21,24 +24,24 @@ const EventPreviewModal = ({ event, onClose, onEdit, onToggleStatus }) => {
         <div className="event-info">
           
           {event.category === 'reminder' ? (
-            <p><strong>Time:</strong> {startTime}</p>
+            <p><strong>{t('time')}:</strong> {startTime}</p>
           ) : (
             <>
-              <p><strong>Start:</strong> {startTime}</p>
-              <p><strong>End:</strong> {endTime}</p>
+              <p><strong>{t('start')}:</strong> {startTime}</p>
+              <p><strong>{t('end')}:</strong> {endTime}</p>
             </>
           )}
 
           {event.category === 'arrangement' && event.location && (
-            <p><strong>Location:</strong> {event.location}</p>
+            <p><strong>{t('location')}:</strong> {event.location}</p>
           )}
 
           {event.category === 'task' && (
-            <p><strong>Status:</strong> {event.isDone ? 'Complete' : 'In progress'}</p>
+            <p><strong>{t('status')}:</strong> {event.isDone ? t('complete') : t('inProgress')}</p>
           )}
 
           {event.description && (
-            <p><strong>Description:</strong> {event.description}</p>
+            <p><strong>{t('description')}:</strong> {event.description}</p>
           )}
         </div>
 
@@ -49,7 +52,7 @@ const EventPreviewModal = ({ event, onClose, onEdit, onToggleStatus }) => {
               onClick={() => onToggleStatus(event.id, event.isDone)}
               className={`btn ${event.isDone ? 'btn-revert' : 'btn-complete'}`}
             >
-              {event.isDone ? 'In progress' : 'Сomplete'}
+              {event.isDone ? t('inProgress') : t('complete')}
             </button>
           )}
 
@@ -58,7 +61,7 @@ const EventPreviewModal = ({ event, onClose, onEdit, onToggleStatus }) => {
               onClick={onEdit}
               className="btn btn-edit"
             >
-              Edit
+              {t('edit')}
             </button>
           )}
         </div>

@@ -1,18 +1,16 @@
-/* --- Змінні теми (ті самі, що й для логіну, для консистентності) --- */
 :root {
-  --rp-bg: #0f172a;       /* slate-900 */
-  --rp-card-bg: #1e293b;  /* slate-800 */
-  --rp-input-bg: #020617; /* slate-950 */
+  --rp-bg: #0f172a;
+  --rp-card-bg: #1e293b;
+  --rp-input-bg: #020617;
   --rp-border: rgba(255, 255, 255, 0.1);
-  --rp-text: #e2e8f0;     /* slate-200 */
-  --rp-text-muted: #94a3b8; /* slate-400 */
-  --rp-accent: #4f46e5;   /* indigo-600 */
+  --rp-text: #e2e8f0;
+  --rp-text-muted: #94a3b8;
+  --rp-accent: #4f46e5;
   --rp-accent-hover: #4338ca;
   --rp-error-bg: rgba(220, 38, 38, 0.1);
   --rp-error-text: #f87171;
 }
 
-/* Контейнер сторінки */
 .register-page-container {
   min-height: 100vh;
   display: flex;
@@ -23,7 +21,6 @@
   font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
 }
 
-/* Картка реєстрації */
 .register-card {
   background-color: var(--rp-card-bg);
   padding: 2.5rem;
@@ -31,25 +28,22 @@
   border: 1px solid var(--rp-border);
   box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
   width: 100%;
-  max-width: 450px; /* Трохи ширше за логін, бо більше полів */
+  max-width: 450px;
   color: var(--rp-text);
   box-sizing: border-box;
 }
 
-/* Заголовок */
 .register-title {
   font-size: 1.8rem;
   font-weight: 700;
   text-align: center;
   margin-bottom: 2rem;
   margin-top: 0;
-  /* Градієнтний текст */
   background: linear-gradient(to right, #818cf8, #22d3ee);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
-/* Повідомлення про помилку */
 .error-message {
   background-color: var(--rp-error-bg);
   color: var(--rp-error-text);
@@ -61,7 +55,6 @@
   border: 1px solid rgba(220, 38, 38, 0.2);
 }
 
-/* Поля форми */
 .form-group {
   margin-bottom: 1.25rem;
 }
@@ -84,6 +77,7 @@
   font-size: 1rem;
   box-sizing: border-box;
   transition: all 0.2s;
+  min-height: 44px;
 }
 
 .form-input:focus {
@@ -92,7 +86,6 @@
   box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
 }
 
-/* Кнопка */
 .btn-submit {
   width: 100%;
   padding: 0.85rem;
@@ -105,7 +98,7 @@
   cursor: pointer;
   transition: background-color 0.2s, transform 0.1s;
   margin-top: 1rem;
-  box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.3);
+  min-height: 44px;
 }
 
 .btn-submit:hover {
@@ -117,7 +110,6 @@
   transform: translateY(0);
 }
 
-/* Посилання на вхід */
 .login-link-container {
   margin-top: 1.5rem;
   text-align: center;
@@ -136,4 +128,171 @@
 .login-link-container a:hover {
   color: #818cf8;
   text-decoration: underline;
+}
+
+@media (max-width: 768px) {
+  .register-page-container {
+    padding: 0.75rem;
+  }
+  
+  .register-card {
+    padding: 2rem;
+    max-width: 400px;
+  }
+  
+  .register-title {
+    font-size: 1.6rem;
+    margin-bottom: 1.5rem;
+  }
+  
+  .error-message {
+    padding: 0.6rem;
+    margin-bottom: 1.25rem;
+    font-size: 0.85rem;
+  }
+  
+  .form-group {
+    margin-bottom: 1rem;
+  }
+  
+  .form-label {
+    font-size: 0.85rem;
+  }
+  
+  .form-input {
+    padding: 0.7rem 0.9rem;
+    font-size: 0.95rem;
+    min-height: 42px;
+  }
+  
+  .btn-submit {
+    padding: 0.8rem;
+    font-size: 0.95rem;
+    min-height: 42px;
+  }
+  
+  .login-link-container {
+    margin-top: 1.25rem;
+    font-size: 0.85rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .register-page-container {
+    padding: 0.5rem;
+    align-items: flex-start;
+    padding-top: 2rem;
+  }
+  
+  .register-card {
+    padding: 1.5rem;
+    border-radius: 0.75rem;
+    max-width: 100%;
+    margin: 0.5rem;
+  }
+  
+  .register-title {
+    font-size: 1.4rem;
+    margin-bottom: 1.25rem;
+  }
+  
+  .error-message {
+    padding: 0.5rem;
+    margin-bottom: 1rem;
+    font-size: 0.8rem;
+  }
+  
+  .form-group {
+    margin-bottom: 0.875rem;
+  }
+  
+  .form-label {
+    font-size: 0.8rem;
+    margin-bottom: 0.4rem;
+  }
+  
+  .form-input {
+    padding: 0.6rem 0.8rem;
+    font-size: 0.9rem;
+    min-height: 40px;
+  }
+  
+  .btn-submit {
+    padding: 0.7rem;
+    font-size: 0.9rem;
+    min-height: 40px;
+  }
+  
+  .login-link-container {
+    margin-top: 1rem;
+    font-size: 0.8rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .register-page-container {
+    padding-top: 1.5rem;
+  }
+  
+  .register-card {
+    padding: 1.25rem;
+  }
+  
+  .register-title {
+    font-size: 1.3rem;
+    margin-bottom: 1rem;
+  }
+  
+  .form-input {
+    padding: 0.5rem 0.7rem;
+    font-size: 0.85rem;
+    min-height: 38px;
+  }
+  
+  .btn-submit {
+    padding: 0.6rem;
+    font-size: 0.85rem;
+    min-height: 38px;
+  }
+  
+  .login-link-container {
+    font-size: 0.75rem;
+  }
+}
+
+@media (max-height: 600px) and (orientation: landscape) {
+  .register-page-container {
+    align-items: flex-start;
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+  }
+  
+  .register-card {
+    padding: 1.5rem;
+    max-width: 90%;
+  }
+  
+  .register-title {
+    font-size: 1.4rem;
+    margin-bottom: 1rem;
+  }
+  
+  .form-group {
+    margin-bottom: 0.75rem;
+  }
+  
+  .form-input {
+    padding: 0.5rem 0.75rem;
+    min-height: 36px;
+  }
+  
+  .btn-submit {
+    padding: 0.6rem;
+    min-height: 36px;
+    margin-top: 0.75rem;
+  }
+  
+  .login-link-container {
+    margin-top: 1rem;
+  }
 }

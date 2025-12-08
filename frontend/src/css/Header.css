@@ -1,35 +1,41 @@
 :root {
-  --header-bg: rgba(15, 23, 42, 0.9); /* slate-900 з прозорістю */
-  --header-border: rgba(255, 255, 255, 0.05); /* Дуже тонка лінія */
+  --header-bg: rgba(15, 23, 42, 0.9);
+  --header-border: rgba(255, 255, 255, 0.05);
   --text-main: #e2e8f0;
   --text-muted: #94a3b8;
   --accent: #4f46e5;
   --accent-hover: #4338ca;
 }
 
-/* --- Основний контейнер хедера --- */
+[data-theme="light"] {
+  --header-bg: rgba(255, 255, 255, 0.9);
+  --header-border: rgba(0, 0, 0, 0.1);
+  --text-main: #1e293b;
+  --text-muted: #64748b;
+  --accent: #4f46e5;
+  --accent-hover: #4338ca;
+}
+
 .header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   padding: 1rem 1.5rem;
   background-color: var(--header-bg);
-  backdrop-filter: blur(8px); /* Ефект розмиття фону */
+  backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--header-border);
   position: sticky;
   top: 0;
   z-index: 40;
-  height: 70px; /* Фіксована висота */
+  height: 70px;
 }
 
-/* --- Ліва частина (Бургер + Лого) --- */
 .header-left {
   display: flex;
   align-items: center;
   gap: 1rem;
 }
 
-/* Кнопка мобільного меню */
 .mobile-menu-toggle {
   background: transparent;
   border: none;
@@ -39,7 +45,11 @@
   padding: 0.5rem;
   border-radius: 0.5rem;
   transition: background-color 0.2s, color 0.2s;
-  display: none; /* Приховано на десктопі за замовчуванням */
+  display: none;
+  min-height: 44px;
+  min-width: 44px;
+  align-items: center;
+  justify-content: center;
 }
 
 .mobile-menu-toggle:hover {
@@ -47,23 +57,110 @@
   color: var(--text-main);
 }
 
-/* Логотип */
 .logo {
   font-size: 1.5rem;
   font-weight: 800;
   text-decoration: none;
-  /* Градієнтний текст як в календарі */
   background: linear-gradient(to right, #818cf8, #22d3ee); 
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   letter-spacing: -0.02em;
 }
 
-/* --- Права частина (Авторизація) --- */
 .auth-buttons {
   display: flex;
   align-items: center;
   gap: 1rem;
+}
+
+.settings-container {
+  position: relative;
+  margin-right: 1rem;
+}
+
+.settings-btn {
+  background: transparent;
+  border: none;
+  font-size: 1.2rem;
+  cursor: pointer;
+  padding: 0.5rem;
+  border-radius: 0.5rem;
+  transition: background-color 0.2s;
+  min-height: 44px;
+  min-width: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.settings-btn:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.settings-dropdown {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  background: var(--header-bg);
+  border: 1px solid var(--header-border);
+  border-radius: 0.5rem;
+  padding: 1rem;
+  min-width: 200px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+  backdrop-filter: blur(8px);
+  z-index: 50;
+}
+
+.settings-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+  color: var(--text-main);
+  min-height: 32px;
+}
+
+.settings-item:last-child {
+  margin-bottom: 0;
+}
+
+.theme-toggle {
+  background: var(--accent);
+  color: white;
+  border: none;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.375rem;
+  cursor: pointer;
+  font-size: 0.85rem;
+  transition: background-color 0.2s;
+  min-height: 36px;
+  white-space: nowrap;
+}
+
+.theme-toggle:hover {
+  background: var(--accent-hover);
+}
+
+.language-select {
+  background: var(--header-bg);
+  color: var(--text-main);
+  border: 1px solid var(--header-border);
+  border-radius: 0.375rem;
+  padding: 0.5rem;
+  cursor: pointer;
+  min-height: 36px;
+  font-size: 0.85rem;
+}
+
+.country-select {
+  background: var(--header-bg);
+  color: var(--text-main);
+  border: 1px solid var(--header-border);
+  border-radius: 0.375rem;
+  padding: 0.5rem;
+  cursor: pointer;
+  min-height: 36px;
+  font-size: 0.85rem;
 }
 
 .user-name {
@@ -73,7 +170,6 @@
   margin-right: 0.5rem;
 }
 
-/* Загальні стилі для кнопок */
 .auth-btn {
   text-decoration: none;
   padding: 0.5rem 1rem;
@@ -86,9 +182,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  min-height: 44px;
 }
 
-/* Кнопка "Увійти" (Ghost style) */
 .btn-login {
   background-color: transparent;
   color: var(--text-muted);
@@ -99,7 +195,6 @@
   background-color: rgba(255, 255, 255, 0.05);
 }
 
-/* Кнопка "Реєстрація" (Primary style) */
 .btn-register {
   background-color: var(--accent);
   color: white;
@@ -112,26 +207,231 @@
   box-shadow: 0 6px 10px -2px rgba(79, 70, 229, 0.3);
 }
 
-/* Кнопка "Вийти" (Outline style) */
 .btn-logout {
-  background-color: transparent;
-  border: 1px solid rgba(239, 68, 68, 0.3); /* Червоний відтінок */
-  color: #fca5a5; /* Світло-червоний */
+    background-color: rgba(220, 38, 38, 0.1);
+    color: #f87171;
+    border: 1px solid rgba(220, 38, 38, 0.2);
+    padding: 0.6rem 1.25rem;
+    border-radius: 0.5rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
 }
 
 .btn-logout:hover {
-  background-color: rgba(239, 68, 68, 0.1);
-  border-color: #ef4444;
-  color: #fff;
+    background-color: #dc2626;
+    color: white;
+    border-color: #dc2626;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 6px -1px rgba(220, 38, 38, 0.3);
 }
 
-/* Адаптивність */
-@media (max-width: 768px) {
-  .mobile-menu-toggle {
-    display: block; /* Показати бургер на мобільних */
+@media (max-width: 1024px) {
+  .header {
+    padding: 0.875rem 1.25rem;
+  }
+  
+  .logo {
+    font-size: 1.3rem;
+  }
+  
+  .auth-buttons {
+    gap: 0.75rem;
+  }
+  
+  .settings-container {
+    margin-right: 0.75rem;
   }
   
   .user-name {
-    display: none; /* Ховаємо ім'я на дуже малих екранах */
+    font-size: 0.85rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .header {
+    padding: 0.75rem 1rem;
+    height: 60px;
+  }
+  
+  .mobile-menu-toggle {
+    display: flex;
+  }
+  
+  .logo {
+    font-size: 1.2rem;
+  }
+  
+  .auth-buttons {
+    gap: 0.5rem;
+  }
+  
+  .settings-dropdown {
+    position: fixed;
+    top: 60px;
+    left: 0;
+    right: 0;
+    width: auto;
+    margin: 0 1rem;
+    max-width: calc(100% - 2rem);
+    padding: 0.75rem;
+  }
+  
+  .settings-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+  }
+  
+  .theme-toggle,
+  .language-select,
+  .country-select {
+    width: 100%;
+    text-align: left;
+  }
+  
+  .auth-btn {
+    padding: 0.4rem 0.8rem;
+    font-size: 0.85rem;
+    min-height: 40px;
+  }
+  
+  .user-name {
+    display: none;
+  }
+  
+  .btn-logout {
+    padding: 0.5rem 1rem;
+    font-size: 0.85rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .header {
+    padding: 0.5rem 0.75rem;
+    height: 56px;
+  }
+  
+  .header-left {
+    gap: 0.5rem;
+  }
+  
+  .mobile-menu-toggle {
+    font-size: 1.3rem;
+    padding: 0.4rem;
+    min-height: 40px;
+    min-width: 40px;
+  }
+  
+  .logo {
+    font-size: 1.1rem;
+  }
+  
+  .auth-buttons {
+    gap: 0.25rem;
+  }
+  
+  .settings-container {
+    margin-right: 0.5rem;
+  }
+  
+  .settings-btn {
+    padding: 0.4rem;
+    font-size: 1.1rem;
+    min-height: 40px;
+    min-width: 40px;
+  }
+  
+  .settings-dropdown {
+    margin: 0 0.5rem;
+    max-width: calc(100% - 1rem);
+    padding: 0.5rem;
+  }
+  
+  .auth-btn {
+    padding: 0.35rem 0.6rem;
+    font-size: 0.8rem;
+    min-height: 36px;
+  }
+  
+  .btn-logout {
+    padding: 0.4rem 0.8rem;
+    font-size: 0.8rem;
+    min-height: 36px;
+  }
+  
+  .theme-toggle,
+  .language-select,
+  .country-select {
+    font-size: 0.8rem;
+    padding: 0.4rem;
+    min-height: 32px;
+  }
+}
+
+@media (max-width: 360px) {
+  .header {
+    padding: 0.4rem 0.5rem;
+    height: 52px;
+  }
+  
+  .logo {
+    font-size: 1rem;
+    display: none;
+  }
+  
+  .mobile-menu-toggle {
+    font-size: 1.2rem;
+    min-height: 36px;
+    min-width: 36px;
+  }
+  
+  .auth-buttons {
+    gap: 0.2rem;
+  }
+  
+  .settings-btn {
+    min-height: 36px;
+    min-width: 36px;
+  }
+  
+  .auth-btn {
+    padding: 0.3rem 0.5rem;
+    font-size: 0.75rem;
+    min-height: 34px;
+  }
+  
+  .btn-logout {
+    padding: 0.3rem 0.6rem;
+    font-size: 0.75rem;
+  }
+  
+  .settings-dropdown {
+    min-width: 180px;
+  }
+  
+  .theme-toggle,
+  .language-select,
+  .country-select {
+    font-size: 0.75rem;
+    min-height: 30px;
+  }
+}
+
+@media (max-width: 768px) {
+  .notifications-container {
+    margin-right: 0.5rem;
+  }
+  
+  .notification-bell {
+    padding: 0.4rem;
+    min-height: 40px;
+    min-width: 40px;
   }
 }

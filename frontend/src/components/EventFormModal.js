@@ -1,87 +1,40 @@
 import React from 'react';
 import EventForm from './EventForm';
-
-const modalOverlayStyle = {
-  position: 'fixed',
-  top: 0,
-  left: 0,
-  width: '100%',
-  height: '100%',
-  backgroundColor: 'rgba(0, 0, 0, 0.7)', // Трохи темніший фон
-  display: 'flex',
-  justifyContent: 'center',
-  alignItems: 'center',
-  zIndex: 1000,
-  backdropFilter: 'blur(2px)' // Розмиття фону
-};
-
-const modalContentStyle = {
-  backgroundColor: '#0f172a', // slate-900 (Темний фон для модалки)
-  color: '#e2e8f0', // Світлий текст
-  padding: '20px',
-  borderRadius: '12px',
-  width: '600px', // Трохи ширше
-  maxWidth: '95%',
-  boxShadow: '0 20px 50px rgba(0, 0, 0, 0.5)',
-  border: '1px solid rgba(255, 255, 255, 0.1)',
-  
-  /* --- ВЛАСТИВОСТІ ДЛЯ ПРОКРУТКИ --- */
-  maxHeight: '90vh',  /* Максимальна висота 90% екрану */
-  display: 'flex',
-  flexDirection: 'column',
-};
-
-const modalHeaderStyle = {
-  display: 'flex',
-  justifyContent: 'space-between',
-  alignItems: 'center',
-  borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
-  paddingBottom: '15px',
-  marginBottom: '15px',
-  flexShrink: 0, 
-};
-
-const modalBodyStyle = {
-  overflowY: 'auto',  /* Прокрутка ТІЛЬКИ для тіла модалки */
-  paddingRight: '5px', /* Відступ для скролбару */
-};
-
-const closeButtonStyle = {
-  background: 'none',
-  border: 'none',
-  fontSize: '24px',
-  cursor: 'pointer',
-  color: '#94a3b8',
-  transition: 'color 0.2s',
-};
+import { useTheme } from '../context/ThemeContext'; 
+import '../css/EventFormModal.css';
 
 const EventFormModal = ({ isOpen, onClose, onSubmit, initialData, calendars, onDelete, currentUserId }) => {
+  const { t } = useTheme(); 
+
+  const handleFormSubmit = (data) => {
+    console.log('📦 EventFormModal received data:', data); 
+    onSubmit(data);
+  };
+
   if (!isOpen) return null;
 
   return (
-    <div style={modalOverlayStyle} onClick={onClose}>
-      <div style={modalContentStyle} onClick={(e) => e.stopPropagation()}>
+    <div className="event-form-modal-overlay" onClick={onClose}>
+      <div className="event-form-modal-content" onClick={(e) => e.stopPropagation()}>
         
-        {/* Хедер (фіксований) */}
-        <div style={modalHeaderStyle}>
-          <h2 style={{ margin: 0, fontSize: '1.25rem' }}>
-            {initialData?.id ? 'Edit event' : 'Add event'}
+        {/* Хедер */}
+        <div className="event-form-modal-header">
+          <h2>
+            {initialData?.id ? t('editEvent') : t('addEventTitle')}
           </h2>
           <button 
-            style={closeButtonStyle} 
+            className="event-form-modal-close"
             onClick={onClose}
-            onMouseEnter={(e) => e.target.style.color = '#fff'}
-            onMouseLeave={(e) => e.target.style.color = '#94a3b8'}
           >
             &times;
           </button>
         </div>
         
         {/* Тіло з прокруткою */}
-        <div style={modalBodyStyle}> 
+        <div className="event-form-modal-body"> 
           <EventForm
             initialData={initialData}
-            onSubmit={onSubmit}
+            onSubmit={handleFormSubmit}
             onCancel={onClose} 
             availableCalendars={calendars}
             onDelete={onDelete}

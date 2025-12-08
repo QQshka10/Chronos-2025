@@ -1,5 +1,3 @@
-// User.js
-
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 
@@ -27,7 +25,6 @@ const userSchema = new mongoose.Schema({
   }
 });
 
-// Хеширование пароля перед сохранением
 userSchema.pre('save', async function(next) {
   if (!this.isModified('password')) return next();
   
@@ -35,26 +32,19 @@ userSchema.pre('save', async function(next) {
   next();
 });
 
-// Метод для проверки пароля
 userSchema.methods.correctPassword = async function(candidatePassword, userPassword) {
   return await bcrypt.compare(candidatePassword, userPassword);
 };
 
-
-// models/User.js (добавляем в конец файла)
 const Calendar = require('./Calendar');
 const Event = require('./Event');
 
-// Middleware для каскадного удаления при удалении пользователя
 userSchema.pre('deleteOne', { document: true }, async function(next) {
   try {
-    // Удаляем календари пользователя
     await Calendar.deleteMany({ owner: this._id });
     
-    // Удаляем события созданные пользователем
     await Event.deleteMany({ creator: this._id });
     
-    // Удаляем пользователя из участников календарей
     await Calendar.updateMany(
       { 'participants.user': this._id },
       { $pull: { participants: { user: this._id } } }
@@ -66,14 +56,12 @@ userSchema.pre('deleteOne', { document: true }, async function(next) {
   }
 });
 
-// Виртуальное поле для календарей пользователя
 userSchema.virtual('calendars', {
   ref: 'Calendar',
   localField: '_id',
   foreignField: 'owner'
 });
 
-// Виртуальное поле для событий пользователя
 userSchema.virtual('events', {
   ref: 'Event',
   localField: '_id',

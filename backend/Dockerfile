@@ -1,20 +1,13 @@
-# Базовый образ с Node.js
-FROM node:16-alpine
+FROM node:18-alpine
 
-# Рабочая директория внутри контейнера
 WORKDIR /app
 
-# Копируем package.json и package-lock.json
 COPY package*.json ./
 
-# Устанавливаем зависимости
-RUN npm install --only=production
+RUN npm ci --only=production
 
-# Копируем исходный код
 COPY . .
 
-# Открываем порт
 EXPOSE 5000
 
-# Команда запуска
 CMD ["npm", "start"]

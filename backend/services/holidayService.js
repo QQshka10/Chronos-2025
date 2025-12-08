@@ -3,7 +3,6 @@ const { Calendar, Event } = require('../models');
 
 const CALENDARIFIC_URL = 'https://calendarific.com/api/v2/holidays';
 
-// Получить праздники для страны и года
 exports.getHolidays = async (country = 'UA', year = new Date().getFullYear()) => {
   try {
     const response = await axios.get(CALENDARIFIC_URL, {
@@ -24,19 +23,18 @@ exports.getHolidays = async (country = 'UA', year = new Date().getFullYear()) =>
         country: holiday.country.name
       }));
 
-      console.log(`✅ Загружено ${holidays.length} праздников`);
+      console.log(`Loaded ${holidays.length} holidays`);
       return holidays;
     }
 
     return [];
     
   } catch (error) {
-    console.error('❌ Ошибка API:', error.message);
+    console.error('API error:', error.message);
     return [];
   }
 };
 
-// Создать события праздников в календаре пользователя
 exports.createHolidayEvents = async (userId, country = 'UA', year = new Date().getFullYear(), calendarId = null) => {
   try {
     const holidays = await this.getHolidays(country, year);
@@ -44,7 +42,6 @@ exports.createHolidayEvents = async (userId, country = 'UA', year = new Date().g
     let targetCalendar;
 
     if (calendarId) {
-      // Используем существующий календарь
       targetCalendar = await Calendar.findOne({
         _id: calendarId,
         owner: userId
@@ -54,7 +51,6 @@ exports.createHolidayEvents = async (userId, country = 'UA', year = new Date().g
         throw new Error('Calendar not found or no access');
       }
     } else {
-      // Создаем новый календарь праздников
       targetCalendar = await Calendar.findOne({
         owner: userId,
         isHoliday: true
@@ -62,8 +58,8 @@ exports.createHolidayEvents = async (userId, country = 'UA', year = new Date().g
 
       if (!targetCalendar) {
         targetCalendar = await Calendar.create({
-          name: 'Праздники Украины',
-          description: 'Национальные и государственные праздники',
+          name: 'Holidays',
+          description: 'holidays (basic your national)',
           color: '#ff6b6b',
           owner: userId,
           isHoliday: true
@@ -94,11 +90,11 @@ exports.createHolidayEvents = async (userId, country = 'UA', year = new Date().g
       }
     }
 
-    console.log(`✅ Создано ${events.length} событий праздников в календаре "${targetCalendar.name}"`);
+    console.log(`Created ${events.length} holiday events in calendar "${targetCalendar.name}"`);
     return { calendar: targetCalendar, events };
     
   } catch (error) {
-    console.error('❌ Ошибка создания событий:', error);
+    console.error('Error creating events:', error);
     throw error;
   }
 };

@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import moment from 'moment';
-import '../css/event-form.css'; 
+import { useTheme } from '../context/ThemeContext';
+import WeekdaySelector from './WeekdaySelector';
+import '../css/event-form.css';
 
 const formatDateTimeLocal = (date) => {
   return moment(date).format('YYYY-MM-DDTHH:mm');
@@ -15,11 +17,14 @@ const EventForm = ({ initialData, onSubmit, onCancel, availableCalendars = [], o
   const [calendarId, setCalendarId] = useState(availableCalendars[0]?.id || '');
   const [inviteEmail, setInviteEmail] = useState('');
   const [location, setLocation] = useState('');
+  const [recurringDays, setRecurringDays] = useState([]); 
+  const [recurringEndDate, setRecurringEndDate] = useState(''); 
   
   const [eventColor, setEventColor] = useState('#3788d8');
-
   const [reminderValue, setReminderValue] = useState(15);
   const [reminderUnit, setReminderUnit] = useState('minutes');
+
+  const { t } = useTheme();
 
   useEffect(() => {
     if (initialData) {
@@ -33,9 +38,18 @@ const EventForm = ({ initialData, onSubmit, onCancel, availableCalendars = [], o
       setDescription(initialData.description || '');
       setLocation(initialData.location || '');
       setEventColor(initialData.color || '#3788d8');
+      
+      if (initialData.recurring && initialData.recurring.days) {
+        setRecurringDays(initialData.recurring.days);
+        if (initialData.recurring.endDate) {
+          setRecurringEndDate(moment(initialData.recurring.endDate).format('YYYY-MM-DD'));
+        }
+      }
     } else {
       setLocation('');
       setEventColor('#3788d8');
+      setRecurringDays([]);
+      setRecurringEndDate('');
     }
   }, [initialData, availableCalendars]);
 
@@ -58,6 +72,15 @@ const EventForm = ({ initialData, onSubmit, onCancel, availableCalendars = [], o
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    console.log('🎯 FORM DATA:', {
+      title,
+      start,
+      end,
+      category,
+      calendarId,
+      recurringDays,
+      recurringEndDate
+    });
 
     const startDateObj = new Date(start);
     let endDateObj = new Date(end);
@@ -84,13 +107,21 @@ const EventForm = ({ initialData, onSubmit, onCancel, availableCalendars = [], o
       start: startDateObj,
       end: endDateObj, 
       description,
-      category,
-      calendarId,
-      inviteEmail,
+      type: category,  
+      calendar: calendarId, 
       location: category === 'arrangement' ? location : null,
       reminderTime: calculatedReminderTime,
-      color: eventColor, 
+      invitedEmails: inviteEmail ? [inviteEmail] : [],
     };
+
+    if (recurringDays.length > 0) {
+      eventData.recurring = {
+        days: recurringDays,
+        endDate: recurringEndDate || null
+      };
+    } else {
+      delete eventData.recurring;
+    }
     
     onSubmit(eventData); 
   };
@@ -106,7 +137,7 @@ const EventForm = ({ initialData, onSubmit, onCancel, availableCalendars = [], o
   return (
     <form onSubmit={handleSubmit} className="event-form-container">
       <div className="form-group">
-        <label className="form-label" htmlFor="title">Title</label>
+        <label className="form-label" htmlFor="title">{t('title')}</label>
         <input 
           className="form-control" 
           type="text" 
@@ -118,7 +149,7 @@ const EventForm = ({ initialData, onSubmit, onCancel, availableCalendars = [], o
       </div>
 
       <div className="form-group">
-        <label className="form-label" htmlFor="start">Start</label>
+        <label className="form-label" htmlFor="start">{t('start')}</label>
         <input 
           className="form-control" 
           type="datetime-local" 
@@ -131,7 +162,7 @@ const EventForm = ({ initialData, onSubmit, onCancel, availableCalendars = [], o
 
       {category !== 'task' && (
         <div className="form-group">
-            <label className="form-label" htmlFor="end">End</label>
+            <label className="form-label" htmlFor="end">{t('end')}</label>
             <input 
               className="form-control" 
               type="datetime-local" 
@@ -144,7 +175,7 @@ const EventForm = ({ initialData, onSubmit, onCancel, availableCalendars = [], o
       )}
 
       <div className="form-group">
-        <label className="form-label" htmlFor="description">Description</label>
+        <label className="form-label" htmlFor="description">{t('description')}</label>
         <textarea 
             className="form-control form-textarea"
             id="description" 
@@ -155,35 +186,62 @@ const EventForm = ({ initialData, onSubmit, onCancel, availableCalendars = [], o
   
       {category === 'arrangement' && (
         <div className="form-group">
-          <label className="form-label" htmlFor="location">Location</label>
+          <label className="form-label" htmlFor="location">{t('location')}</label>
           <input 
             className="form-control"
             type="text" 
             id="location" 
             value={location}
             onChange={(e) => setLocation(e.target.value)}
-            placeholder="Zoom, Office..."
+            placeholder={t('locationPlaceholder')}
           />
         </div>
       )}
 
       <div className="form-group">
-        <label className="form-label" htmlFor="category">Category</label>
+        <label className="form-label" htmlFor="category">{t('category')}</label>
         <select 
           className="form-control" 
           id="category" 
           value={category} 
           onChange={(e) => setCategory(e.target.value)}
         >
-          <option value="arrangement">Arrangement</option>
-          <option value="reminder">Reminder</option>
-          <option value="task">Task</option>
+          <option value="arrangement">{t('arrangement')}</option>
+          <option value="reminder">{t('reminder')}</option>
+          <option value="task">{t('task')}</option>
         </select>
+      </div>
+
+      <div className="form-group">
+        <label className="form-label">Repeat Event</label>
+        <WeekdaySelector 
+          selectedDays={recurringDays}
+          onChange={setRecurringDays}
+        />
+        
+        {recurringDays.length > 0 && (
+          <div className="recurring-end-date" style={{ marginTop: '1rem' }}>
+            <label className="form-label" htmlFor="recurringEndDate">
+              Repeat until (optional)
+            </label>
+            <input
+              className="form-control"
+              type="date"
+              id="recurringEndDate"
+              value={recurringEndDate}
+              onChange={(e) => setRecurringEndDate(e.target.value)}
+              min={start.split('T')[0]}
+            />
+            <small className="form-text" style={{ color: '#94a3b8', fontSize: '0.8rem' }}>
+              Leave empty to repeat for 1 month
+            </small>
+          </div>
+        )}
       </div>
 
       {category === 'reminder' && (
         <div className="form-group">
-            <label className="form-label">Remind before:</label>
+            <label className="form-label">{t('remindBefore')}</label>
             <div className="reminder-row">
                 <input 
                     type="number" 
@@ -198,16 +256,16 @@ const EventForm = ({ initialData, onSubmit, onCancel, availableCalendars = [], o
                     value={reminderUnit} 
                     onChange={handleReminderUnitChange}
                 >
-                    <option value="minutes">Minutes (max 59)</option>
-                    <option value="hours">Hours (max 23)</option>
-                    <option value="days">Days (max 3)</option>
+                    <option value="minutes">{t('max59')}</option>
+                    <option value="hours">{t('max23')}</option>
+                    <option value="days">{t('max3')}</option>
                 </select>
             </div>
         </div>
       )}
 
       <div className="form-group">
-        <label className="form-label" htmlFor="calendar">Calendar</label>
+        <label className="form-label" htmlFor="calendar">{t('calendar')}</label>
         <select 
           className="form-control" 
           id="calendar" 
@@ -223,12 +281,12 @@ const EventForm = ({ initialData, onSubmit, onCancel, availableCalendars = [], o
       </div>
 
       <div className="form-group">
-        <label className="form-label" htmlFor="invite">Invite (Email)</label>
+        <label className="form-label" htmlFor="invite">{t('inviteEmail')}</label>
         <input 
             className="form-control"
             type="email" 
             id="invite"
-            placeholder="friend@example.com"
+            placeholder={t('emailPlaceholder')}
             value={inviteEmail}
             onChange={(e) => setInviteEmail(e.target.value)}
         />
@@ -242,7 +300,7 @@ const EventForm = ({ initialData, onSubmit, onCancel, availableCalendars = [], o
                     className="btn btn-danger"
                     onClick={() => onDelete(initialData.id)}
                   >
-                    Delete
+                    {t('delete')}
                   </button>
               )}
           </div>
@@ -250,11 +308,11 @@ const EventForm = ({ initialData, onSubmit, onCancel, availableCalendars = [], o
           <div>
               {onCancel && (
               <button type="button" onClick={onCancel} className="btn btn-secondary">
-                  Cancel
+                  {t('cancel')}
               </button>
               )}
               <button type="submit" className="btn btn-primary">
-                  {initialData?.id ? 'Save' : 'Create'}
+                  {initialData?.id ? t('save') : t('create')}
               </button>
           </div>
       </div>

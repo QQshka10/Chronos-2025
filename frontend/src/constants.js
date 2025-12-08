@@ -1,14 +1,14 @@
 export const CATEGORIES = {
   ARRANGEMENT: {
     id: 'arrangement',
-    label: 'Зустріч'
+    label: 'Meeting'
   },
   REMINDER: {
-    id: 'reminder',
-    label: 'Нагадування'
+    id: 'reminder', 
+    label: 'Reminder'
   },
   TASK: {
     id: 'task',
-    label: 'Завдання'
+    label: 'Task'
   }
 };

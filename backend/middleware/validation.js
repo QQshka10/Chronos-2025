@@ -1,7 +1,6 @@
 const { body, param, query, validationResult } = require('express-validator');
 const { Types } = require('mongoose');
 
-// Валидатор для обработки ошибок
 const handleValidationErrors = (req, res, next) => {
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
@@ -14,7 +13,6 @@ const handleValidationErrors = (req, res, next) => {
   next();
 };
 
-// Валидация регистрации
 exports.validateRegister = [
   body('email')
     .isEmail()
@@ -34,7 +32,6 @@ exports.validateRegister = [
   handleValidationErrors
 ];
 
-// Валидация логина
 exports.validateLogin = [
   body('email')
     .isEmail()
@@ -48,7 +45,6 @@ exports.validateLogin = [
   handleValidationErrors
 ];
 
-// Валидация календаря
 exports.validateCalendar = [
   body('name')
     .notEmpty()
@@ -70,7 +66,6 @@ exports.validateCalendar = [
   handleValidationErrors
 ];
 
-// Валидация события
 exports.validateEvent = [
   body('title')
     .notEmpty()
@@ -148,7 +143,6 @@ exports.validateEvent = [
   handleValidationErrors
 ];
 
-// Валидация ID параметров
 exports.validateId = [
   param('id')
     .custom((value) => {
@@ -161,7 +155,6 @@ exports.validateId = [
   handleValidationErrors
 ];
 
-// Валидация email приглашений
 exports.validateInvitations = [
   body('emails')
     .isArray({ min: 1 })
@@ -174,7 +167,6 @@ exports.validateInvitations = [
   handleValidationErrors
 ];
 
-// Валидация запросов с фильтрацией
 exports.validateEventQuery = [
   query('calendar')
     .optional()
@@ -213,7 +205,6 @@ exports.validateEventQuery = [
   handleValidationErrors
 ];
 
-// Валидация создания календаря праздников
 exports.validateHolidayCalendar = [
   body('country')
     .optional()
